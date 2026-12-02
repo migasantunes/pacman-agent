@@ -49,4 +49,4 @@ All provided perceptions, no new ones. The ranges are passed where each percepti
 | Version | Win rate | Avg score | Std | Commit |
 |---|---|---|---|---|
 | random | 0.0 | 95.88 | 87.51 | `0d2ff35` |
-| v0 | _tbd_ | _tbd_ | _tbd_ | _tbd_ |
+| v0 | 0.0 | 99.29 | 24.61 | `dd46fd8` |
