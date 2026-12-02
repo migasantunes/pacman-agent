@@ -62,11 +62,45 @@ def left(game_state):
     
 def right(game_state):
     game_engine.set_pacman_direction(game_state,'right')
+
+
+#podemos fazer um dicionário de ações para termos só 1 if por regra do production system, 
+# mas como são poucas ações até agora deixei assim
     
 ##---TP1---    
 def pacman_reactive_agent(game_state):
     ##TODO: Implement the reactive agent
-    random.choice([up, down, left, right])(game_state)
+    P = pacman_perceptions
+
+    #1 - Caçar - fantasma assustado em linha reta -> ir na direção dele
+    if P.ghost_frightened_up(game_state, range=6):    return up(game_state)
+    if P.ghost_frightened_left(game_state, range=6):  return left(game_state)
+    if P.ghost_frightened_down(game_state, range=6):  return down(game_state)
+    if P.ghost_frightened_right(game_state, range=6): return right(game_state)
+
+    #2 - Fugir - fantasma em linha reta e sem parede do lado oposto -> direção oposta
+    if P.ghost_up(game_state, range=5) and not P.wall_down(game_state):     return down(game_state)
+    if P.ghost_left(game_state, range=5) and not P.wall_right(game_state):  return right(game_state)
+    if P.ghost_down(game_state, range=5) and not P.wall_up(game_state):     return up(game_state)
+    if P.ghost_right(game_state, range=5) and not P.wall_left(game_state):  return left(game_state)
+
+    #3 - Comer ao lado - pastilha na casa ao lado -> ir nessa direção
+    if P.dot_up(game_state, range=2):    return up(game_state)
+    if P.dot_left(game_state, range=2):  return left(game_state)
+    if P.dot_down(game_state, range=2):  return down(game_state)
+    if P.dot_right(game_state, range=2): return right(game_state)
+
+    #4 - Pastilha à vista - pastilha em linha reta -> ir nessa direção
+    if P.dot_up(game_state, range=10):    return up(game_state)
+    if P.dot_left(game_state, range=10):  return left(game_state)
+    if P.dot_down(game_state, range=10):  return down(game_state)
+    if P.dot_right(game_state, range=10): return right(game_state)
+
+    #5 - Andar: primeira direção sem parede
+    if not P.wall_up(game_state):    return up(game_state)
+    if not P.wall_left(game_state):  return left(game_state)
+    if not P.wall_down(game_state):  return down(game_state)
+    if not P.wall_right(game_state): return right(game_state)
 
     
 def blinky_agent(ghost, game_state):
