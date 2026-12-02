@@ -1,12 +1,52 @@
 # Log of changes
-Ran a full random agent benchmark to keep as one of the baselines `benchmark_random.csv`
+Ran a full random agent benchmark to keep as one of the baselines `random.csv`
 
-> All benchmarks are run with `game_engine.FPS = 0` and `game_engine.VISUALISE = False` and saved to `results/benchmark_<version>.csv`
+> All benchmarks are run with `game_engine.FPS = 0` and `game_engine.VISUALISE = False`. Each run's results are saved to `results/<version>.csv` and the summary line to `results/benchmarks.csv`
 
 ## Version 0
 
-### Ranges
+First production system: a simple baseline using only the provided perceptions. Later versions are compared against it.
 
-- `ghost_*` perceptions now have a default range of 6 
-- `ghost_frightened_*` perceptions now have a default range of 30
-- `dot_*` perceptions now have a default range of 30
+### Priorities
+
+1. **Hunt**: if a frightened ghost is close and in a straight line, go towards it to eat it
+2. **Flee**: if a ghost is close and in a straight line, run in the opposite direction
+3. **Eat**: if there's a pellet in the next cell, eat it. If not, but a pellet is visible further away in a straight line, go towards it
+4. **Wander**: if nothing interesting is visible, take the first free direction
+
+### Perceptions
+
+All provided perceptions, no new ones. The ranges are passed where each perception is called, and the defaults in `pacman_perceptions.py` stay at 1.
+
+| Perception | Meaning |
+|---|---|
+| `wall_d` | The next cell in direction `d` is a wall |
+| `ghost_d(5)` | Any ghost (frightened or not) up to 4 cells away in direction `d`, with no wall in between |
+| `ghost_frightened_d(6)` | A frightened ghost up to 5 cells away in direction `d`, with no wall in between |
+| `dot_d(2)` | A pellet or power pellet in the next cell in direction `d` |
+| `dot_d(10)` | A pellet or power pellet up to 9 cells away in direction `d`, with no wall in between |
+
+### Actions
+
+`up`, `left`, `down`, `right`: each one sets the direction Pac-Man moves in. If that direction is a wall, the engine ignores the action and Pac-Man keeps his current direction.
+
+### Production system
+
+- `d` is a direction. Within each rule, directions are always tested in the order **up > left > down > right**, so ties are broken deterministically
+- `opposite(d)` is the direction opposite `d`. `wall_opposite(d)` is not a new perception, just `wall_d` applied to `opposite(d)`
+- Rules are checked from 1 to 5, and the first one whose condition is true decides the action
+
+| Rule | Condition | Action | Description |
+|---|---|---|---|
+| R1 | `ghost_frightened_d(6)` | `d` | A frightened ghost is in sight, go towards it |
+| R2 | `ghost_d(5)` and not `wall_opposite(d)` | `opposite(d)` | A ghost is close, go the opposite way if that way is open |
+| R3 | `dot_d(2)` | `d` | A pellet is in the next cell, eat it |
+| R4 | `dot_d(10)` | `d` | A pellet is visible further away, go towards it |
+| R5 | not `wall_d` | `d` | Default: first direction without a wall |
+
+### Benchmark
+
+| Version | Win rate | Avg score | Std | Commit |
+|---|---|---|---|---|
+| random | 0.0 | 95.88 | 87.51 | `0d2ff35` |
+| v0 | _tbd_ | _tbd_ | _tbd_ | _tbd_ |
