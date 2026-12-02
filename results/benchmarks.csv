@@ -1,0 +1,2 @@
+version,win_rate,avg_score,std,commit
+random,0.0,95.88,87.51,https://github.com/migasantunes/pacman-agent/commit/0d2ff35c2945e13820cecc6c38b9cd955e599b01
