@@ -59,10 +59,32 @@ Changed rule R5 to also check that the direction is not opposite to the current 
 |---|---|---|---|
 | R5 | not `wall_d` and not `moving_opposite(d)` | `d` | Default: first direction without a wall and not opposite to the current moving direction |
 
-## Benchmark
+## Version 1 - Survival
 
-| Version | Win rate | Avg score | Std | Commit |
-|---|---|---|---|---|
-| random | 0.0 | 95.88 | 87.51 | `0d2ff35` |
-| v0 | 0.0 | 99.29 | 24.61 | `dd46fd8` |
-| v0.1 | 0.0 | 194.50 | 53.78 | `bbb8c19` |
+Replaced the straight-line flee rule with a survival layer. A **dangerous ghost** is alive and not frightened, so frightened ghosts no longer make Pac-Man flee.
+
+### Perceptions
+
+| Perception | Meaning |
+|---|---|
+| `blocked_d` | The next cell in direction `d` is a wall or the ghost-house entrance |
+| `next_cell_unsafe_d` | A dangerous ghost is on the next cell in direction `d`, or next to it, so it can step there this tick |
+| `corridor_ghost_d` | Following the corridor in direction `d` up to the next junction (cell with 3+ exits): a dangerous ghost is inside it, or can reach the junction no later than Pac-Man. Ghost steps are counted the way ghosts move (never reversing), so a ghost facing away is not a threat. Stops Pac-Man from walking into traps |
+| `safe_d` | Not `blocked_d`, not `next_cell_unsafe_d` and not `corridor_ghost_d` |
+| `danger_ahead` | The current direction is open but not safe |
+
+`ghost_d` and `wall_d` are no longer used.
+
+### Production system
+
+Hunting, eating and exploration keep their conditions, but each also requires `safe_d`. Two fallbacks were added for when no direction is safe.
+
+| Rule | Condition | Action | Description |
+|---|---|---|---|
+| R1 | `danger_ahead` and `safe_d` | `d` | Danger ahead, take the first safe direction |
+| R2 | `ghost_frightened_d(6)` and `safe_d` | `d` | A frightened ghost is in sight, go towards it |
+| R3 | `dot_d(2)` and `safe_d` | `d` | A pellet is in the next cell, eat it |
+| R4 | `dot_d(10)` and `safe_d` | `d` | A pellet is visible further away, go towards it |
+| R5 | `safe_d` and not `moving_opposite(d)` | `d` | First safe direction that is not a reversal |
+| F1 | not `blocked_d` and not `next_cell_unsafe_d` | `d` | No safe direction, at least survive this step |
+| F2 | not `blocked_d` | `d` | Never stand still |
