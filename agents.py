@@ -83,7 +83,13 @@ def pacman_reactive_agent(game_state):
     if P.ghost_down(game_state, range=5) and not P.wall_up(game_state):     return up(game_state)
     if P.ghost_right(game_state, range=5) and not P.wall_left(game_state):  return left(game_state)
 
-    #3 - Comer ao lado - pastilha na casa ao lado -> ir nessa direção
+     #3a - Comer em frente - pastilha na casa ao lado, na direção em que já vai -> continuar   [NOVO]
+    if P.dot_up(game_state, range=2) and P.moving_up(game_state):       return up(game_state)
+    if P.dot_left(game_state, range=2) and P.moving_left(game_state):   return left(game_state)
+    if P.dot_down(game_state, range=2) and P.moving_down(game_state):   return down(game_state)
+    if P.dot_right(game_state, range=2) and P.moving_right(game_state): return right(game_state)
+
+    #3b - Comer ao lado - pastilha na casa ao lado -> ir nessa direção
     if P.dot_up(game_state, range=2):    return up(game_state)
     if P.dot_left(game_state, range=2):  return left(game_state)
     if P.dot_down(game_state, range=2):  return down(game_state)
@@ -94,6 +100,7 @@ def pacman_reactive_agent(game_state):
     if P.dot_left(game_state, range=10):  return left(game_state)
     if P.dot_down(game_state, range=10):  return down(game_state)
     if P.dot_right(game_state, range=10): return right(game_state)
+    
 
     #5 - Andar: primeira direção sem parede
     if not P.wall_up(game_state) and not P.moving_down(game_state):    return up(game_state)
