@@ -13,7 +13,7 @@ VISUALISE = True
 #FPS = 0
 #VISUALISE = False
 
-SCARED_GHOST_TIME = 10 #seconds
+SCARED_GHOST_STEPS = 100 #steps
 PACMAN_CONTINUOUS_MOTION = True
 RESPAWN_GHOSTS = True
 
@@ -225,7 +225,7 @@ def update_world(game_state):
         grid[pacman_pos[1]][pacman_pos[0]] = EMPTY
         check_won(game_state)
         game_state['score'] += 5
-        game_state['scared_ghosts_timestamp'] = time.time()#SCARED_GHOST_TIME*FPS
+        game_state['scared_ghosts_steps'] = SCARED_GHOST_STEPS
         for ghost in game_state['ghosts']:
             ghost['scared'] = True
 
@@ -236,8 +236,8 @@ def update_world(game_state):
             else:
                 pacman_eaten(game_state)
                 break
-    
-    if time.time() - game_state['scared_ghosts_timestamp'] > SCARED_GHOST_TIME:
+    game_state['scared_ghosts_steps']-=1
+    if game_state['scared_ghosts_steps'] <= 0:
         for ghost in game_state['ghosts']:
             ghost['scared'] = False
 
@@ -257,7 +257,7 @@ def manhattan_distance(pos1, pos2):
 def check_collisions(pacman, ghosts, game_state):
     for ghost in ghosts:
         if ghost['alive']:
-            if manhattan_distance((ghost['x'], ghost['y']), (pacman['x'], pacman['y'])) < 1:
+            if ghost['x'] == pacman['x'] and ghost['y'] == pacman['y']:
                 if ghost['scared']:
                     ghost_eaten(ghost, game_state)
                 else:
@@ -293,7 +293,7 @@ def main(pacman_policy, ghost_policies, frightened_ghost_policies, map_file = "o
     
     pacman['previous_direction'] = pacman['direction'] = 'right'  # Initial movement direction
     game_state = {'pacman':pacman, 'ghosts':ghosts, 'grid':grid, 'grid_size':grid_size, 'cell_size':cell_size, 'score':0, 'scared_ghosts':0,
-                  'running':True, 'scared_ghosts_timestamp':0, 'won':False}
+                  'running':True, 'scared_ghosts_timestamp':0, 'won':False, 'scared_ghosts_steps':0}
     game_state['images'] = load_images(cell_size)
     
     game_state['valid_positions'] = []
