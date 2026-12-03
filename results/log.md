@@ -113,3 +113,25 @@ Version 0.1 with R3a added before R3.
 Also tested on v0.1 + R3a (not kept):
 - R3a only if there is no ghost in line ahead (not `ghost_d(10)`): 189.49 ± 76.52; only 7 of 100 seeds changed, the early deaths stayed on the same seeds.
 - R4 with `dot_d(28)` instead of `dot_d(10)`: 186.71 ± 78.59; 94 of 100 seeds identical.
+
+
+## Final Version 1 - Survival + Eating
+
+Merged Version 1 - Survival and Version 1 - Eating: the survival layer (`safe_d`, `danger_ahead` and the two fallbacks) plus R3a. R3a also requires `safe_d`, like the other rules.
+
+### Production system
+
+| Rule | Condition | Action | Description |
+|---|---|---|---|
+| R1 | `danger_ahead` and `safe_d` | `d` | Danger ahead, take the first safe direction |
+| R2 | `ghost_frightened_d(6)` and `safe_d` | `d` | A frightened ghost is in sight, go towards it |
+| R3a | `dot_d(2)` and `moving_d` and `safe_d` | `d` | A pellet is in the next cell in the current direction, keep going |
+| R3 | `dot_d(2)` and `safe_d` | `d` | A pellet is in the next cell, eat it |
+| R4 | `dot_d(10)` and `safe_d` | `d` | A pellet is visible further away, go towards it |
+| R5 | `safe_d` and not `moving_opposite(d)` | `d` | First safe direction that is not a reversal |
+| F1 | not `blocked_d` and not `next_cell_unsafe_d` | `d` | No safe direction, at least survive this step |
+| F2 | not `blocked_d` | `d` | Never stand still |
+
+### Results
+
+226.64 ± 46.64, win rate 1%
