@@ -69,7 +69,6 @@ def right(game_state):
     
 ##---TP1---    
 def pacman_reactive_agent(game_state):
-    ##TODO: Implement the reactive agent
     P = pacman_perceptions
 
     #1 - Caçar - fantasma assustado em linha reta -> ir na direção dele
@@ -97,10 +96,10 @@ def pacman_reactive_agent(game_state):
     if P.dot_right(game_state, range=10): return right(game_state)
 
     #5 - Andar: primeira direção sem parede
-    if not P.wall_up(game_state):    return up(game_state)
-    if not P.wall_left(game_state):  return left(game_state)
-    if not P.wall_down(game_state):  return down(game_state)
-    if not P.wall_right(game_state): return right(game_state)
+    if not P.wall_up(game_state) and not P.moving_down(game_state):    return up(game_state)
+    if not P.wall_left(game_state) and not P.moving_right(game_state):  return left(game_state)
+    if not P.wall_down(game_state) and not P.moving_up(game_state):  return down(game_state)
+    if not P.wall_right(game_state) and not P.moving_left(game_state): return right(game_state)
 
     
 def blinky_agent(ghost, game_state):
