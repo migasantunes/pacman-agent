@@ -66,3 +66,29 @@ Changed rule R5 to also check that the direction is not opposite to the current 
 | random | 0.0 | 95.88 | 87.51 | `0d2ff35` |
 | v0 | 0.0 | 99.29 | 24.61 | `dd46fd8` |
 | v0.1 | 0.0 | 194.50 | 53.78 | `bbb8c19` |
+
+
+## Version 1 - Eating
+
+Added one eating rule before "pellet in the next cell". With the fixed direction order (up > left > down > right), R3 always picked the first direction with a pellet. At a junction with a pellet above, pacman turned straight away even with pellets ahead, leaving corridors half eaten and isolated pellets behind that it later had to come back for (and often never found). The new rule makes pacman finish the corridor it is already in, and only turn when there is no pellet ahead.
+
+### Perceptions
+No new perceptions.
+
+### Production system
+R3a added before R3. R3a uses moving_d.
+
+| Rule | Condition | Action | Description |
+| --- | --- | --- | --- |
+| R1 | danger_ahead and safe_d | d | Danger ahead, take the first safe direction |
+| R2 | ghost_frightened_d(6) and safe_d | d | A frightened ghost is in sight, go towards it |
+| R3a | dot_d(2) and moving_d and safe_d | d | A pellet is in the next cell in the current direction, keep going |
+| R3 | dot_d(2) and safe_d | d | A pellet is in the next cell, eat it |
+| R4 | dot_d(10) and safe_d | d | A pellet is visible further away, go towards it |
+| R5 | safe_d and not moving_opposite(d) | d | First safe direction that is not a reversal |
+| F1 | not blocked_d and not next_cell_unsafe_d | d | No safe direction, at least survive this step |
+| F2 | not blocked_d | d | Never stand still |
+
+Also tested on v0.1 + R3a (not kept):
+- R3a only if there is no ghost in line ahead (not ghost_d(10)): 189.49 ± 76.52 on v0.1; only 7 of 100 seeds changed, the early deaths stayed on the same seeds.
+- R4 with dot_d(28) instead of dot_d(10): 186.71 ± 78.59 on v0.1; 94 of 100 seeds identical.
