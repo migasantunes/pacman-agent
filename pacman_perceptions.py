@@ -213,16 +213,3 @@ def wall_right(game_state):
     if pacman['x'] == game_state['grid_size'][0]-1 or game_state['grid'][pacman['y']][pacman['x'] + 1] == game_engine.WALL:
         return True
     return False
-
-# In other words, these perceptions check where Pac-Man is facing
-def moving_up(game_state):
-    return game_state['pacman']['direction'] == 'up'
-
-def moving_down(game_state):
-    return game_state['pacman']['direction'] == 'down'
-
-def moving_left(game_state):
-    return game_state['pacman']['direction'] == 'left'
-
-def moving_right(game_state):
-    return game_state['pacman']['direction'] == 'right'
