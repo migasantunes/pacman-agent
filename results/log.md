@@ -44,9 +44,25 @@ All provided perceptions, no new ones. The ranges are passed where each percepti
 | R4 | `dot_d(10)` | `d` | A pellet is visible further away, go towards it |
 | R5 | not `wall_d` | `d` | Default: first direction without a wall |
 
-### Benchmark
+
+## Version 0.1
+
+### Perceptions
+
+Added a new perception `moving_d` to know the direction Pac-Man is currently moving in. This is used to avoid going back and forth and getting stuck in loops.
+
+### Production system
+
+Changed rule R5 to also check that the direction is not opposite to the current moving direction.
+
+| Rule | Condition | Action | Description |
+|---|---|---|---|
+| R5 | not `wall_d` and not `moving_opposite(d)` | `d` | Default: first direction without a wall and not opposite to the current moving direction |
+
+## Benchmark
 
 | Version | Win rate | Avg score | Std | Commit |
 |---|---|---|---|---|
 | random | 0.0 | 95.88 | 87.51 | `0d2ff35` |
 | v0 | 0.0 | 99.29 | 24.61 | `dd46fd8` |
+| v0.1 | 0.0 | 194.50 | 53.78 | `bbb8c19` |
