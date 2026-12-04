@@ -131,3 +131,32 @@ Merged Version 1 - Survival and Version 1 - Eating: the survival layer (`safe_d`
 | R5 | `safe_d` and not `moving_opposite(d)` | `d` | First safe direction that is not a reversal |
 | F1 | not `blocked_d` and not `next_cell_unsafe_d` | `d` | No safe direction, at least survive this step |
 | F2 | not `blocked_d` | `d` | Never stand still |
+
+## Version 1.1
+
+Replaying the won game (seed 18) showed two problems with `corridor_ghost_d`:
+- It looked at every ghost on the map, even ones Pac-Man could not see. The race assumes the worst case (any non-reversing route), so it gave false alarms. In seed 18, Pinky could reach the far junction in time but would not actually have gone there.
+- It did not know about power pellets. Pac-Man went up and down next to a power pellet with ghosts behind him, because the corridor towards the pellet was marked as a trap.
+
+### Perceptions
+
+Only `corridor_ghost_d` changed. It now uses a **local view**:
+
+| Perception | Meaning |
+|---|---|
+| `corridor_ghost_d` | Following the corridor in direction `d` up to the next junction: any dangerous ghost in the corridor (junction included) is a danger. At the junction, Pac-Man also sees the first cell of each branch and the straight line past it in the same direction; a ghost there is a danger unless it is moving away from the junction. If a power pellet is reached before any ghost is seen, the corridor is an escape (not dangerous) |
+
+The rules are the same as Final Version 1.
+
+### Variants tested (seeds 1–100, not kept)
+
+| Variant | Avg score | Std | Wins |
+|---|---|---|---|
+| Full race (Final Version 1) | 226.64 | 46.64 | 1 |
+| Full race + power-pellet escape | 230.01 | 37.49 | 4 |
+| Local view, no power-pellet escape | 220.22 | 53.51 | 6 |
+| Local view + power-pellet escape + race past the junction | 220.72 | 55.14 | 2 |
+| Local view + power-pellet escape + ignore ghosts moving away inside the corridor | 227.61 | 49.81 | 5 |
+| **Local view + power-pellet escape (kept)** | **226.07** | **52.05** | **6** |
+
+We kept the local view with the power-pellet escape because it wins the most games and Pac-Man only reacts to ghosts it can see. "Full race + power-pellet escape" had the best mean and std, but it relies on ghosts anywhere on the map. The race past the junction and the direction check inside the corridor added complexity with no gain.
