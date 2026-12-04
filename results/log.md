@@ -260,3 +260,49 @@ R1–R4 are the same as Version 1.1, but their action also updates the memory. R
 | **Longest + centre (vertical first) + memory (kept)** | 100 | **244.80** | **60.46** | **32%** |
 
 The kept version has the best average and the best win rate. 
+
+## Final Version 2 - Exploration + Hunting
+
+Merged Version 2 - Exploration and Version 2 - Hunting: the exploration layer (pellet memory, R5m and the new R5) plus the new R2 (`frightened_approaching_d`). R2 also updates the memory, like the other rules R1–R4.
+
+### Production system
+
+| Rule | Condition | Action | Description |
+|---|---|---|---|
+| R1 | `danger_ahead` and `safe_d` | `d` + remember | Danger ahead, take the first safe direction |
+| R2 | `frightened_approaching_d` and `safe_d` | `d` + remember | A frightened ghost is coming towards Pac-Man, go and eat it |
+| R3a | `dot_d(2)` and `moving_d` and `safe_d` | `d` + remember | A pellet is in the next cell in the current direction, keep going |
+| R3 | `dot_d(2)` and `safe_d` | `d` + remember | A pellet is in the next cell, eat it |
+| R4 | `dot_d(10)` and `safe_d` | `d` + remember | A pellet is visible further away, go towards it |
+| R5m | `towards_memory_d` | `d` | A pellet is in memory, go the way that gets closest to it |
+| R5 | `longest_corridor_d` | `d` | Go the way with the longest open straight line (ties: towards the centre, vertical first) |
+| F1 | not `blocked_d` and not `next_cell_unsafe_d` | `d` | No safe direction, at least survive this step |
+| F2 | not `blocked_d` | `d` | Never stand still |
+
+## Version 2.1
+
+After a diagnostic run of Final Version 2, we noticed that Pac-Man sometimes left a pellet behind at the entrances of short side branches and never came back for it. The new rule R3s fixes this.
+
+### Production system
+
+New rule R3s, before R3a. All other rules are the same as Final Version 2.
+
+| Rule | Condition | Action | Description |
+|---|---|---|---|
+| R3s | `dot_d(2)` and not `moving_d` and `open_length_d` ≤ 2 and `safe_d` | `d` + remember | A pellet is at the entrance of a short side branch (2 cells or less), clean it now instead of leaving it behind |
+
+R3s only decides the turn into the branch, the normal eating rules then take Pac-Man through the passage and out the other side.
+
+### Variants tested (branch length k, on Final Version 2)
+
+| Variant | Seeds | Avg score | Std | Win rate |
+|---|---|---|---|---|
+| Final Version 2 (no R3s) | 500 | 253.71 | 48.57 | 44.8% |
+| R3s, k ≤ 1 | 500 | 253.71 | 48.57 | 44.8% |
+| **R3s, k ≤ 2 (kept)** | 500 | **285.11** | **21.61** | **82.0%** |
+| R3s, k ≤ 3 | 500 | 264.21 | 9.54 | 64.8% |
+| R3s, k ≤ 4 | 500 | 236.67 | 17.79 | 18.6% |
+
+- k ≤ 1 changes nothing: the map has no 1-cell side branches with pellets
+- k ≤ 3 and k ≤ 4 also catch the normal 3–4 cell links between rows, so Pac-Man leaves rows half eaten (the problem R3a fixed)
+- The value k = 2 was tuned on this map
