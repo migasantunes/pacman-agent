@@ -160,3 +160,45 @@ The rules are the same as Final Version 1.
 | **Local view + power-pellet escape (kept)** | **226.07** | **52.05** | **6** |
 
 We kept the local view with the power-pellet escape because it wins the most games and Pac-Man only reacts to ghosts it can see. "Full race + power-pellet escape" had the best mean and std, but it relies on ghosts anywhere on the map. The race past the junction and the direction check inside the corridor added complexity with no gain.
+
+## Version 1.2 - Hunting
+
+Frightened ghosts move at Pac-Man's speed and cannot turn back. A frightened ghost moving away from Pac-Man can never be caught, while one moving towards Pac-Man can almost never escape (only if it turns into a side corridor at a junction before they meet). R2 used to chase any frightened ghost in sight, including the ones moving away.
+
+### New perception
+
+| Perception | Meaning |
+|---|---|
+| `frightened_approaching_d` | A frightened ghost is in a straight line in direction `d` (up to 5 cells, no wall in between) and is moving towards Pac-Man |
+
+### Production system
+
+R2 changed. All other rules are the same as Version 1.1.
+
+| Rule | Condition | Action | Description |
+|---|---|---|---|
+| R2 | `frightened_approaching_d` and `safe_d` | `d` | A frightened ghost is coming towards Pac-Man, go and eat it |
+
+### Results (seeds 1–100)
+
+| Version | Avg score | Std | Wins |
+|---|---|---|---|
+| Version 1.1 | 226.07 | 52.05 | 6 |
+| **Version 1.2** | **224.35** | **51.58** | **12** |
+
+78 of 100 games are identical. Not chasing ghosts that move away lets Pac-Man finish the maze more often (twice the wins); in a few games it misses a ghost it would have eaten, so the mean drops slightly. **Kept**, because it doubles the wins.
+
+### Variants tested (not kept)
+
+| Variant | Avg score | Wins | Why not kept |
+|---|---|---|---|
+| R2a (chase approaching ghosts first) + old R2 | 226.07 | 6 | Identical to Version 1.1 in all 100 games: R2a never changed a decision |
+| `frightened_approaching_d` range 4 | 222.80 | 8 | Fewer wins and lower mean |
+| `frightened_approaching_d` range 8 | 226.00 | 9 | Fewer wins |
+| `frightened_approaching_d` range 12 | 227.60 | 8 | Fewer wins |
+| Go for a visible power pellet when a dangerous ghost is near (6 or 10 cells, or in sight) | 224.35 | 12 | No effect |
+| Don't eat power pellets when there is no danger (save them) | 224.35 | 12 | No effect |
+| Only chase if at least 3, 6 or 10 frightened steps remain (`scared_ghosts_steps`) | 224.35 | 12 | No effect |
+
+- **Power pellets:** in this map they sit in corridors full of normal pellets, so Pac-Man eats them on the way anyway, and the straight-line perceptions almost always see a normal pellet in the same direction. `corridor_ghost_d` (Version 1.1) already treats a power pellet as an escape.
+- **Frightened steps left:** R2 only chases ghosts coming towards Pac-Man within 5 cells, so they meet in 2–3 steps. The frightened mode practically never ends before that.

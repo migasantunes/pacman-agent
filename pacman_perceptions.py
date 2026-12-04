@@ -300,3 +300,18 @@ def danger_ahead(game_state):
     # Pac-Man's current direction is open but not safe.
     cur = game_state['pacman']['direction']
     return not blocked(game_state, cur) and not safe(game_state, cur)
+
+
+#EATING V1
+
+def frightened_approaching(game_state, d, dist=6):
+    pacman = game_state['pacman']
+    towards_pacman = game_engine.opposite_direction(d)
+    for v in range(1, dist):
+        x, y = game_engine.compute_new_pos((pacman['x'], pacman['y']), d, v)
+        if not game_engine.valid_position(x, y, game_state['grid']):
+            return False
+        for ghost in game_state['ghosts']:
+            if ghost['alive'] and ghost['scared'] and (ghost['x'], ghost['y']) == (x, y):
+                return ghost['direction'] == towards_pacman
+    return False

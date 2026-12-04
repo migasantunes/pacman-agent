@@ -75,14 +75,13 @@ def pacman_reactive_agent(game_state):
     if P.danger_ahead(game_state) and P.safe(game_state, 'right'): return right(game_state)
 
     # Layer 2 - Hunting
-    # R2 - frightened ghost in line -> go towards it
-    if P.ghost_frightened_up(game_state, range=6) and P.safe(game_state, 'up'):       return up(game_state)
-    if P.ghost_frightened_left(game_state, range=6) and P.safe(game_state, 'left'):   return left(game_state)
-    if P.ghost_frightened_down(game_state, range=6) and P.safe(game_state, 'down'):   return down(game_state)
-    if P.ghost_frightened_right(game_state, range=6) and P.safe(game_state, 'right'): return right(game_state)
+    # R2 - frightened ghost in line, coming towards Pac-Man -> go towards it
+    if P.frightened_approaching(game_state, 'up') and P.safe(game_state, 'up'):       return up(game_state)
+    if P.frightened_approaching(game_state, 'left') and P.safe(game_state, 'left'):   return left(game_state)
+    if P.frightened_approaching(game_state, 'down') and P.safe(game_state, 'down'):   return down(game_state)
+    if P.frightened_approaching(game_state, 'right') and P.safe(game_state, 'right'): return right(game_state)
 
     # Layer 3 - Eating
-
     # R3a - pellet in the next cell, in the direction already moving -> keep going
     if P.dot_up(game_state, range=2) and P.moving_up(game_state) and P.safe(game_state, 'up'):          return up(game_state)
     if P.dot_left(game_state, range=2) and P.moving_left(game_state) and P.safe(game_state, 'left'):    return left(game_state)
@@ -101,6 +100,7 @@ def pacman_reactive_agent(game_state):
     if P.dot_down(game_state, range=10) and P.safe(game_state, 'down'):   return down(game_state)
     if P.dot_right(game_state, range=10) and P.safe(game_state, 'right'): return right(game_state)
 
+    
     # Layer 4 - Exploration
     # R5 - first safe direction that is not a reversal
     if P.safe(game_state, 'up') and not P.moving_down(game_state):    return up(game_state)
