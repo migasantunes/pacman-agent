@@ -57,6 +57,10 @@ Changed rule R5 to also check that the direction is not opposite to the current 
 
 | Rule | Condition | Action | Description |
 |---|---|---|---|
+| R1 | `ghost_frightened_d(6)` | `d` | A frightened ghost is in sight, go towards it |
+| R2 | `ghost_d(5)` and not `wall_opposite(d)` | `opposite(d)` | A ghost is close, go the opposite way if that way is open |
+| R3 | `dot_d(2)` | `d` | A pellet is in the next cell, eat it |
+| R4 | `dot_d(10)` | `d` | A pellet is visible further away, go towards it |
 | R5 | not `wall_d` and not `moving_opposite(d)` | `d` | Default: first direction without a wall and not opposite to the current moving direction |
 
 ## Version 1 - Survival
@@ -160,3 +164,57 @@ The rules are the same as Final Version 1.
 | **Local view + power-pellet escape (kept)** | **226.07** | **52.05** | **6** |
 
 We kept the local view with the power-pellet escape because it wins the most games and Pac-Man only reacts to ghosts it can see. "Full race + power-pellet escape" had the best mean and std, but it relies on ghosts anywhere on the map. The race past the junction and the direction check inside the corridor added complexity with no gain.
+
+## Version 2 - Exploration
+
+A diagnostic run of v1.1 showed that the exploration layer was the main weakness
+Pac-Man mostly died while wandering through cleared corridors looking for the last pellets.
+
+### Memory
+
+Pac-Man keeps **one coordinate**, `pellet_memory`: the last pellet he saw but did not take.
+Whenever R1–R4 decide the move, look at the other directions and store the first pellet seen there. 
+The memory is **dynamic**, meaning a new pellet always replaces the old one
+
+### Perceptions
+
+| Perception | Meaning |
+|---|---|
+| `visible_pellet_d` | Position of the nearest pellet seen in a straight line in direction `d` |
+| `open_length_d` | Number of open cells in a straight line in direction `d` |
+| `centre_order` | Tie-break order while exploring |
+| `can_wander_d` | `safe_d` and not `moving_opposite(d)` |
+| `towards_memory_d` | A pellet is in memory and `d` is the `can_wander_d` direction whose next cell is closest to it. Ties: `centre_order` |
+| `longest_corridor_d` | `d` is the `can_wander_d` direction with the largest `open_length_d`. Ties: `centre_order` |
+
+### Production system
+
+R1–R4 are the same as Version 1.1, but their action also updates the memory. R5 is replaced by R5m and a new R5.
+
+| Rule | Condition | Action | Description |
+|---|---|---|---|
+| R1 | `danger_ahead` and `safe_d` | `d` + remember | Danger ahead, take the first safe direction |
+| R2 | `ghost_frightened_d(6)` and `safe_d` | `d` + remember | A frightened ghost is in sight, go towards it |
+| R3a | `dot_d(2)` and `moving_d` and `safe_d` | `d` + remember | A pellet is in the next cell in the current direction, keep going |
+| R3 | `dot_d(2)` and `safe_d` | `d` + remember | A pellet is in the next cell, eat it |
+| R4 | `dot_d(10)` and `safe_d` | `d` + remember | A pellet is visible further away, go towards it |
+| R5m | `towards_memory_d` | `d` | A pellet is in memory, go the way that gets closest to it |
+| R5 | `longest_corridor_d` | `d` | Go the way with the longest open straight line (ties: towards the centre, vertical first) |
+| F1 | not `blocked_d` and not `next_cell_unsafe_d` | `d` | No safe direction, at least survive this step |
+| F2 | not `blocked_d` | `d` | Never stand still |
+
+### Variants tested
+
+"Longest" means taking the direction with the longest open straight line. Close variants were compared on 500 seeds.
+
+| Variant | Seeds | Avg score | Std | Win rate |
+|---|---|---|---|---|
+| Sticky memory (first skipped pellet, kept until eaten) | 100 | 232.66 | 46.25 | 6% |
+| Dynamic memory (latest skipped pellet) | 100 | 233.70 | 56.91 | 12% |
+| Longest | 500 | 247.61 | 45.09 | 20.0% |
+| Longest + centre (horizontal first) | 500 | 252.62 | 45.36 | 19.8% |
+| Longest + centre (horizontal first) + memory | 500 | 221.85 | 60.19 | 25.6% |
+| **Longest + centre (vertical first) + memory (kept)** | 500 | **253.97** | **48.04** | **33.0%** |
+| **Longest + centre (vertical first) + memory (kept)** | 100 | **244.80** | **60.46** | **32%** |
+
+The kept version has the best average and the best win rate. 
