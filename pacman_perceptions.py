@@ -249,52 +249,41 @@ def next_cell_unsafe(game_state, d):
             return True
     return False
 
-def ghost_steps_to(game_state, target, max_steps=40):
-    # Fewest steps any dangerous ghost needs to reach target, moving like ghosts do
-    grid, grid_size = game_state['grid'], game_state['grid_size']
-    best = max_steps
+def ghost_not_moving_away(game_state, pos, away_dir):
+    # True if a dangerous ghost is on pos and is not moving in away_dir (ghost can't reverse)
     for ghost in game_state['ghosts']:
-        if not ghost['alive'] or ghost['scared']:
-            continue
-        start = (ghost['x'], ghost['y'])
-        if start == target:
-            return 0
-        frontier = [(start, ghost['direction'])]
-        seen = set(frontier)
-        for steps in range(1, best):
-            next_frontier = []
-            reached = False
-            for pos, came in frontier:
-                dirs = game_engine.get_valid_directions(pos, grid, grid_size)
-                back = game_engine.opposite_direction(came)
-                if len(dirs) > 1 and back in dirs:
-                    dirs.remove(back)
-                for n in dirs:
-                    new_pos = game_engine.compute_new_pos(pos, n)
-                    if new_pos == target:
-                        reached = True
-                    if (new_pos, n) not in seen:
-                        seen.add((new_pos, n))
-                        next_frontier.append((new_pos, n))
-            if reached:
-                best = steps
-                break
-            frontier = next_frontier
-    return best
+        if (ghost['alive'] and not ghost['scared']
+                and (ghost['x'], ghost['y']) == pos and ghost['direction'] != away_dir):
+            return True
+    return False
 
 def corridor_ghost(game_state, d, max_steps=30):
-    # True if the corridor in direction d is a trap: a dangerous ghost is inside it
-    # or a dangerous ghost can reach the junction at its end no later than Pac-Man
+    # True if the corridor in direction d is dangerous
+    # If a power pellet is reached before any ghost is seen, the corridor is an escape
     grid, grid_size = game_state['grid'], game_state['grid_size']
     pacman = game_state['pacman']
     pos, came = (pacman['x'], pacman['y']), d
-    for steps in range(1, max_steps + 1):
+    for _ in range(max_steps):
         pos = game_engine.compute_new_pos(pos, came)
         if dangerous_ghost_at(game_state, pos):
             return True
+        if grid[pos[1]][pos[0]] == game_engine.POWER_PELLET:  # power pellet first = escape
+            return False
         exits = game_engine.get_valid_directions(pos, grid, grid_size)
-        if len(exits) >= 3:  # junction reached after `steps` moves
-            return ghost_steps_to(game_state, pos) <= steps
+        if len(exits) >= 3:  # junction reached
+            for n in exits:
+                if n != game_engine.opposite_direction(came):
+                    if ghost_not_moving_away(game_state, game_engine.compute_new_pos(pos, n), n):
+                        return True
+            # straight line past the junction, same direction
+            line = pos
+            while True:
+                line = game_engine.compute_new_pos(line, came)
+                if not game_engine.valid_position(line[0], line[1], grid):
+                    break
+                if ghost_not_moving_away(game_state, line, came):
+                    return True
+            return False
         forward = [e for e in exits if e != game_engine.opposite_direction(came)]
         if not forward:  # dead end
             return False
