@@ -7,3 +7,5 @@ v1_survival,0.0,220.7,46.03,https://github.com/migasantunes/pacman-agent/commit/
 v1,0.01,226.64,46.64,https://github.com/migasantunes/pacman-agent/commit/18870eb17d7998821990601a259d95460e46317e
 v1.1,0.06,226.07,52.05,https://github.com/migasantunes/pacman-agent/commit/5eee4ea3c2b1ddff15961eb25c49c20bd566dd31
 v2_exploration,0.32,244.8,60.46,https://github.com/migasantunes/pacman-agent/commit/40166a23e204d70d0a683ee21081a2ad837e4994
+v2_hunting,0.12,224.35,51.58,https://github.com/migasantunes/pacman-agent/commit/e2b28cb4d7cadb2b0d290abe3a6fbc81d50c1424
+
