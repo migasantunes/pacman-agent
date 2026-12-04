@@ -315,6 +315,8 @@ def frightened_approaching(game_state, d, dist=6):
             if ghost['alive'] and ghost['scared'] and (ghost['x'], ghost['y']) == (x, y):
                 return ghost['direction'] == towards_pacman
     return False
+
+
 # Exploration perceptions
 
 def visible_pellet(game_state, d, max_range=10):
