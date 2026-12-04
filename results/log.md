@@ -131,7 +131,3 @@ Merged Version 1 - Survival and Version 1 - Eating: the survival layer (`safe_d`
 | R5 | `safe_d` and not `moving_opposite(d)` | `d` | First safe direction that is not a reversal |
 | F1 | not `blocked_d` and not `next_cell_unsafe_d` | `d` | No safe direction, at least survive this step |
 | F2 | not `blocked_d` | `d` | Never stand still |
-
-### Results
-
-226.64 ± 46.64, win rate 1%
