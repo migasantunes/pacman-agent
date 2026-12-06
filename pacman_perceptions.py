@@ -302,8 +302,7 @@ def danger_ahead(game_state):
     cur = game_state['pacman']['direction']
     return not blocked(game_state, cur) and not safe(game_state, cur)
 
-
-#EATING V1
+# Hunting perceptions
 
 def frightened_approaching(game_state, d, dist=6):
     pacman = game_state['pacman']
@@ -317,6 +316,25 @@ def frightened_approaching(game_state, d, dist=6):
                 return ghost['direction'] == towards_pacman
     return False
 
+def frightened_side(game_state, d, max_k=3):
+    # True if a frightened ghost is on the first cell of a side opening, at most max_k cells
+    # away along the line, and is moving into the line. Frightened ghosts can't reverse.
+    grid, grid_size = game_state['grid'], game_state['grid_size']
+    pacman = game_state['pacman']
+    pos = (pacman['x'], pacman['y'])
+    for _ in range(max_k):
+        pos = game_engine.compute_new_pos(pos, d)
+        if not game_engine.valid_position(pos[0], pos[1], grid):
+            return False
+        for side in game_engine.get_valid_directions(pos, grid, grid_size):
+            if side in (d, game_engine.opposite_direction(d)):
+                continue
+            cell = game_engine.compute_new_pos(pos, side)
+            for ghost in game_state['ghosts']:
+                if (ghost['alive'] and ghost['scared'] and (ghost['x'], ghost['y']) == cell
+                        and ghost['direction'] == game_engine.opposite_direction(side)):
+                    return True
+    return False
 
 # Exploration perceptions
 
