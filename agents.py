@@ -65,82 +65,52 @@ def right(game_state):
   
 ##---TP1---
 
-# Memory: one coordinate, pacman['pellet_memory'] = last pellet seen but not taken (None if empty)
-
-def forget_eaten_pellet(game_state):
-    # Memory update: Pac-Man is on the remembered pellet, so it has been eaten
-    pacman = game_state['pacman']
-    if pacman.get('pellet_memory') == (pacman['x'], pacman['y']):
-        pacman['pellet_memory'] = None
-
-def remember_skipped_pellet(game_state):
-    # Memory update: store the first pellet visible in a direction Pac-Man did not take
-    pacman = game_state['pacman']
-    for d in ['up', 'left', 'down', 'right']:
-        if d != pacman['direction']:
-            cell = pacman_perceptions.visible_pellet(game_state, d)
-            if cell is not None:
-                pacman['pellet_memory'] = cell
-                return
-
-def act_and_remember(action, game_state):
-    # Execute the action, then store a pellet seen in a direction not taken
-    action(game_state)
-    remember_skipped_pellet(game_state)
-
 # Pac-Man reactive agent
 
 def pacman_reactive_agent(game_state):
     P = pacman_perceptions
-    forget_eaten_pellet(game_state)
 
     # Layer 1 - Survival
     # R1 - danger ahead -> first safe direction
-    if P.danger_ahead(game_state) and P.safe(game_state, 'up'):    return act_and_remember(up, game_state)
-    if P.danger_ahead(game_state) and P.safe(game_state, 'left'):  return act_and_remember(left, game_state)
-    if P.danger_ahead(game_state) and P.safe(game_state, 'down'):  return act_and_remember(down, game_state)
-    if P.danger_ahead(game_state) and P.safe(game_state, 'right'): return act_and_remember(right, game_state)
+    if P.danger_ahead(game_state) and P.safe(game_state, 'up'):    return up(game_state)
+    if P.danger_ahead(game_state) and P.safe(game_state, 'left'):  return left(game_state)
+    if P.danger_ahead(game_state) and P.safe(game_state, 'down'):  return down(game_state)
+    if P.danger_ahead(game_state) and P.safe(game_state, 'right'): return right(game_state)
 
     # Layer 2 - Hunting
     # R2 - frightened ghost in line, coming towards Pac-Man -> go towards it
-    if P.frightened_approaching(game_state, 'up') and P.safe(game_state, 'up'):       return act_and_remember(up, game_state)
-    if P.frightened_approaching(game_state, 'left') and P.safe(game_state, 'left'):   return act_and_remember(left, game_state)
-    if P.frightened_approaching(game_state, 'down') and P.safe(game_state, 'down'):   return act_and_remember(down, game_state)
-    if P.frightened_approaching(game_state, 'right') and P.safe(game_state, 'right'): return act_and_remember(right, game_state)
+    if P.frightened_approaching(game_state, 'up') and P.safe(game_state, 'up'):       return up(game_state)
+    if P.frightened_approaching(game_state, 'left') and P.safe(game_state, 'left'):   return left(game_state)
+    if P.frightened_approaching(game_state, 'down') and P.safe(game_state, 'down'):   return down(game_state)
+    if P.frightened_approaching(game_state, 'right') and P.safe(game_state, 'right'): return right(game_state)
 
     # Layer 3 - Eating
     # R3s - pellet in the next cell of a short side branch -> clean it now (FOR K<=2)
-    if P.dot_up(game_state, range=2) and not P.moving_up(game_state) and P.open_length(game_state, 'up') <= 2 and P.safe(game_state, 'up'):             return act_and_remember(up, game_state)
-    if P.dot_left(game_state, range=2) and not P.moving_left(game_state) and P.open_length(game_state, 'left') <= 2 and P.safe(game_state, 'left'):     return act_and_remember(left, game_state)
-    if P.dot_down(game_state, range=2) and not P.moving_down(game_state) and P.open_length(game_state, 'down') <= 2 and P.safe(game_state, 'down'):     return act_and_remember(down, game_state)
-    if P.dot_right(game_state, range=2) and not P.moving_right(game_state) and P.open_length(game_state, 'right') <= 2 and P.safe(game_state, 'right'): return act_and_remember(right, game_state)
+    if P.dot_up(game_state, range=2) and not P.moving_up(game_state) and P.open_length(game_state, 'up') <= 2 and P.safe(game_state, 'up'):             return up(game_state)
+    if P.dot_left(game_state, range=2) and not P.moving_left(game_state) and P.open_length(game_state, 'left') <= 2 and P.safe(game_state, 'left'):     return left(game_state)
+    if P.dot_down(game_state, range=2) and not P.moving_down(game_state) and P.open_length(game_state, 'down') <= 2 and P.safe(game_state, 'down'):     return down(game_state)
+    if P.dot_right(game_state, range=2) and not P.moving_right(game_state) and P.open_length(game_state, 'right') <= 2 and P.safe(game_state, 'right'): return right(game_state)
 
     # R3a - pellet in the next cell, in the direction already moving -> keep going
-    if P.dot_up(game_state, range=2) and P.moving_up(game_state) and P.safe(game_state, 'up'):          return act_and_remember(up, game_state)
-    if P.dot_left(game_state, range=2) and P.moving_left(game_state) and P.safe(game_state, 'left'):    return act_and_remember(left, game_state)
-    if P.dot_down(game_state, range=2) and P.moving_down(game_state) and P.safe(game_state, 'down'):    return act_and_remember(down, game_state)
-    if P.dot_right(game_state, range=2) and P.moving_right(game_state) and P.safe(game_state, 'right'): return act_and_remember(right, game_state)
+    if P.dot_up(game_state, range=2) and P.moving_up(game_state) and P.safe(game_state, 'up'):          return up(game_state)
+    if P.dot_left(game_state, range=2) and P.moving_left(game_state) and P.safe(game_state, 'left'):    return left(game_state)
+    if P.dot_down(game_state, range=2) and P.moving_down(game_state) and P.safe(game_state, 'down'):    return down(game_state)
+    if P.dot_right(game_state, range=2) and P.moving_right(game_state) and P.safe(game_state, 'right'): return right(game_state)
 
     # R3 - pellet in the next cell
-    if P.dot_up(game_state, range=2) and P.safe(game_state, 'up'):       return act_and_remember(up, game_state)
-    if P.dot_left(game_state, range=2) and P.safe(game_state, 'left'):   return act_and_remember(left, game_state)
-    if P.dot_down(game_state, range=2) and P.safe(game_state, 'down'):   return act_and_remember(down, game_state)
-    if P.dot_right(game_state, range=2) and P.safe(game_state, 'right'): return act_and_remember(right, game_state)
+    if P.dot_up(game_state, range=2) and P.safe(game_state, 'up'):       return up(game_state)
+    if P.dot_left(game_state, range=2) and P.safe(game_state, 'left'):   return left(game_state)
+    if P.dot_down(game_state, range=2) and P.safe(game_state, 'down'):   return down(game_state)
+    if P.dot_right(game_state, range=2) and P.safe(game_state, 'right'): return right(game_state)
 
     # R4 - pellet visible in line
-    if P.dot_up(game_state, range=10) and P.safe(game_state, 'up'):       return act_and_remember(up, game_state)
-    if P.dot_left(game_state, range=10) and P.safe(game_state, 'left'):   return act_and_remember(left, game_state)
-    if P.dot_down(game_state, range=10) and P.safe(game_state, 'down'):   return act_and_remember(down, game_state)
-    if P.dot_right(game_state, range=10) and P.safe(game_state, 'right'): return act_and_remember(right, game_state)
+    if P.dot_up(game_state, range=10) and P.safe(game_state, 'up'):       return up(game_state)
+    if P.dot_left(game_state, range=10) and P.safe(game_state, 'left'):   return left(game_state)
+    if P.dot_down(game_state, range=10) and P.safe(game_state, 'down'):   return down(game_state)
+    if P.dot_right(game_state, range=10) and P.safe(game_state, 'right'): return right(game_state)
 
     
     # Layer 4 - Exploration
-    # R5m - a pellet is in memory -> wandering direction that gets closest to it
-    if P.towards_memory(game_state, 'up'):    return up(game_state)
-    if P.towards_memory(game_state, 'left'):  return left(game_state)
-    if P.towards_memory(game_state, 'down'):  return down(game_state)
-    if P.towards_memory(game_state, 'right'): return right(game_state)
-
     # R5 - wandering direction with the longest open straight line (ties: towards the centre, vertical first)
     if P.longest_corridor(game_state, 'up'):    return up(game_state)
     if P.longest_corridor(game_state, 'left'):  return left(game_state)

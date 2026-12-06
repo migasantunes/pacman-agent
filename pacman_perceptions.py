@@ -319,18 +319,6 @@ def frightened_approaching(game_state, d, dist=6):
 
 # Exploration perceptions
 
-def visible_pellet(game_state, d, max_range=10):
-    # Position of the nearest pellet seen in a straight line in direction d, or None.
-    pacman = game_state['pacman']
-    pos = (pacman['x'], pacman['y'])
-    for k in range(1, max_range):
-        cell = game_engine.compute_new_pos(pos, d, k)
-        if not game_engine.valid_position(cell[0], cell[1], game_state['grid']):
-            return None
-        if game_state['grid'][cell[1]][cell[0]] in (game_engine.DOT, game_engine.POWER_PELLET):
-            return cell
-    return None
-
 def open_length(game_state, d):
     # Number of open cells in a straight line in direction d before the next wall
     pacman = game_state['pacman']
@@ -356,22 +344,6 @@ def centre_order(game_state):
 def can_wander(game_state, d):
     # d is safe and is not a reversal of the current direction
     return safe(game_state, d) and game_state['pacman']['direction'] != game_engine.opposite_direction(d)
-
-def towards_memory(game_state, d):
-    # d is the wandering direction whose next cell is closest to the remembered pellet.
-    # Ties broken by centre_order.
-    target = game_state['pacman'].get('pellet_memory') # The pellet in memory, or None
-    if target is None:
-        return False
-    pacman = game_state['pacman']
-    pos = (pacman['x'], pacman['y'])
-    order = centre_order(game_state)
-    options = [o for o in order if can_wander(game_state, o)]
-    if not options:
-        return False
-    best = min(options, key=lambda o: (game_engine.manhattan_distance(game_engine.compute_new_pos(pos, o), target),
-                                       order.index(o)))
-    return best == d
 
 def longest_corridor(game_state, d):
     # d is the wandering direction with the longest open straight line. Ties broken by centre_order.
