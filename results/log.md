@@ -306,3 +306,15 @@ R3s only decides the turn into the branch, the normal eating rules then take Pac
 - k ≤ 1 changes nothing: the map has no 1-cell side branches with pellets
 - k ≤ 3 and k ≤ 4 also catch the normal 3–4 cell links between rows, so Pac-Man leaves rows half eaten (the problem R3a fixed)
 - The value k = 2 was tuned on this map
+
+# Version 3
+
+## Bug fix
+
+This new version is identical to Version 2.1, except for a bug fix in the perception `corridor_ghost_d`. 
+
+The bug was that if there was only a corner, not a junction, the code would treat it as a straight line, meaning, that it had more vision then what alowed by us. With this vision Pac-Man would see a ghost in a corridor that it could not see in the game, and would avoid it.
+
+The average score held, but the number of wins dropped significantly (79% -> 33%)
+
+We are treating this bug fix as a new version intirely because it marks a fall in performance, derived from a bug fix, and we want to keep track of the performance of the agent with the corrected perception.
