@@ -316,7 +316,6 @@ def frightened_approaching(game_state, d, dist=6):
                 return ghost['direction'] == towards_pacman
     return False
 
-
 # Exploration perceptions
 
 def open_length(game_state, d):
