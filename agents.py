@@ -70,12 +70,7 @@ def right(game_state):
 def pacman_reactive_agent(game_state):
     P = pacman_perceptions
 
-    # Layer 1 - Survival
-    # R1 - danger ahead -> first safe direction
-    if P.danger_ahead(game_state) and P.safe(game_state, 'up'):    return up(game_state)
-    if P.danger_ahead(game_state) and P.safe(game_state, 'left'):  return left(game_state)
-    if P.danger_ahead(game_state) and P.safe(game_state, 'down'):  return down(game_state)
-    if P.danger_ahead(game_state) and P.safe(game_state, 'right'): return right(game_state)
+    # Survival: every rule below only takes a safe direction (safe_d)
 
     # Layer 2 - Hunting
     # R2 - frightened ghost in line, coming towards Pac-Man -> go towards it

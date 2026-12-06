@@ -249,14 +249,6 @@ def next_cell_unsafe(game_state, d):
             return True
     return False
 
-def ghost_not_moving_away(game_state, pos, away_dir):
-    # True if a dangerous ghost is on pos and is not moving in away_dir (ghost can't reverse)
-    for ghost in game_state['ghosts']:
-        if (ghost['alive'] and not ghost['scared']
-                and (ghost['x'], ghost['y']) == pos and ghost['direction'] != away_dir):
-            return True
-    return False
-
 def corridor_ghost(game_state, d, max_steps=30):
     # True if the corridor in direction d is dangerous
     # If a power pellet is reached before any ghost is seen, the corridor is an escape
@@ -270,19 +262,7 @@ def corridor_ghost(game_state, d, max_steps=30):
         if grid[pos[1]][pos[0]] == game_engine.POWER_PELLET:  # power pellet first = escape
             return False
         exits = game_engine.get_valid_directions(pos, grid, grid_size)
-        if len(exits) >= 3:  # junction reached
-            for n in exits:
-                if n != game_engine.opposite_direction(came):
-                    if ghost_not_moving_away(game_state, game_engine.compute_new_pos(pos, n), n):
-                        return True
-            # straight line past the junction, same direction
-            line = pos
-            while True:
-                line = game_engine.compute_new_pos(line, came)
-                if not game_engine.valid_position(line[0], line[1], grid):
-                    break
-                if ghost_not_moving_away(game_state, line, came):
-                    return True
+        if len(exits) >= 3:  # junction reached: the corridor ends here
             return False
         forward = [e for e in exits if e != game_engine.opposite_direction(came)]
         if not forward:  # dead end
@@ -296,11 +276,6 @@ def safe(game_state, d):
     return (not blocked(game_state, d)
             and not next_cell_unsafe(game_state, d)
             and not corridor_ghost(game_state, d))
-
-def danger_ahead(game_state):
-    # Pac-Man's current direction is open but not safe.
-    cur = game_state['pacman']['direction']
-    return not blocked(game_state, cur) and not safe(game_state, cur)
 
 # Hunting perceptions
 
