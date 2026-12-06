@@ -287,7 +287,8 @@ def corridor_ghost(game_state, d, max_steps=30):
         forward = [e for e in exits if e != game_engine.opposite_direction(came)]
         if not forward:  # dead end
             return False
-        came = forward[0]
+        if forward[0] != came:  # corner: only the first cell around it is visible
+            return dangerous_ghost_at(game_state, game_engine.compute_new_pos(pos, forward[0]))
     return False
 
 def safe(game_state, d):
@@ -301,8 +302,7 @@ def danger_ahead(game_state):
     cur = game_state['pacman']['direction']
     return not blocked(game_state, cur) and not safe(game_state, cur)
 
-
-#EATING V1
+# Hunting perceptions
 
 def frightened_approaching(game_state, d, dist=6):
     pacman = game_state['pacman']
