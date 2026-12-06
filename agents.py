@@ -102,11 +102,11 @@ def pacman_reactive_agent(game_state):
     if P.danger_ahead(game_state) and P.safe(game_state, 'right'): return act_and_remember(right, game_state)
 
     # Layer 2 - Hunting
-    # R2 - frightened ghost coming towards Pac-Man, in line or from a side cell of the line -> go towards it
-    if (P.frightened_approaching(game_state, 'up') or P.frightened_side(game_state, 'up')) and P.safe(game_state, 'up'):             return act_and_remember(up, game_state)
-    if (P.frightened_approaching(game_state, 'left') or P.frightened_side(game_state, 'left')) and P.safe(game_state, 'left'):       return act_and_remember(left, game_state)
-    if (P.frightened_approaching(game_state, 'down') or P.frightened_side(game_state, 'down')) and P.safe(game_state, 'down'):       return act_and_remember(down, game_state)
-    if (P.frightened_approaching(game_state, 'right') or P.frightened_side(game_state, 'right')) and P.safe(game_state, 'right'):    return act_and_remember(right, game_state)
+    # R2 - frightened ghost on a side cell of the line, coming into it -> go towards it
+    if P.frightened_side(game_state, 'up') and P.safe(game_state, 'up'):             return act_and_remember(up, game_state)
+    if P.frightened_side(game_state, 'left') and P.safe(game_state, 'left'):       return act_and_remember(left, game_state)
+    if P.frightened_side(game_state, 'down') and P.safe(game_state, 'down'):       return act_and_remember(down, game_state)
+    if P.frightened_side(game_state, 'right') and P.safe(game_state, 'right'):    return act_and_remember(right, game_state)
 
     # Layer 3 - Eating
     # R3s - pellet in the next cell of a short side branch -> clean it now (FOR K<=2)
