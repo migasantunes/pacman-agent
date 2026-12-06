@@ -361,3 +361,62 @@ Pac-Man eats more ghosts, and each ghost eaten is one less dangerous ghost on th
 ## Version 4
 
 This is a reserve version. It is exactly the same as Version 3, but without memory. In case the use of memory for the coordinate is considered outside the rules.
+
+## Version 4.1
+
+Without memory, Pac-Man loses track of the pellets he skipped and, at the end of the game, wanders through cleared corridors looking for the last ones. Version 4.1 gives him two ways to find pellets using only what he sees.
+
+- **R4s (new)**: if no pellet is in line, look at the first cell of every side opening along each line. If one has a pellet, go along that line (ties: towards the centre). This uses the same vision as before: the line plus the first cell of each side opening
+- **R5**: with no pellet in sight, go towards the centre of the map (vertical first) instead of the longest corridor
+
+### New perceptions
+
+| Perception | Meaning |
+|---|---|
+| `pellet_side_d` | A pellet or power pellet on the first cell of a side opening of the straight line in direction `d` |
+| `towards_side_pellet_d` | `d` is the first `can_wander_d` direction, in `centre_order`, with `pellet_side_d` |
+| `towards_centre_d` | `d` is the first `can_wander_d` direction in `centre_order` |
+
+`longest_corridor_d` is no longer used.
+
+### Production system
+
+| Rule | Condition | Action | Description |
+|---|---|---|---|
+| R1 | `danger_ahead` and `safe_d` | `d` | Danger ahead, take the first safe direction |
+| R2 | `frightened_approaching_d` and `safe_d` | `d` | A frightened ghost is coming towards Pac-Man, go and eat it |
+| R3s | `dot_d(2)` and not `moving_d` and `open_length_d` ≤ 2 and `safe_d` | `d` | A pellet is at the entrance of a short side branch, clean it now |
+| R3a | `dot_d(2)` and `moving_d` and `safe_d` | `d` | A pellet is in the next cell in the current direction, keep going |
+| R3 | `dot_d(2)` and `safe_d` | `d` | A pellet is in the next cell, eat it |
+| R4 | `dot_d(10)` and `safe_d` | `d` | A pellet is visible further away, go towards it |
+| R4s | `towards_side_pellet_d` | `d` | A pellet is on a side cell of a line, go along that line |
+| R5 | `towards_centre_d` | `d` | Nothing in sight, go towards the centre of the map |
+| F1 | not `blocked_d` and not `next_cell_unsafe_d` | `d` | No safe direction, at least survive this step |
+| F2 | not `blocked_d` | `d` | Never stand still |
+
+### Results
+
+| Version | Seeds | Avg score | Std | Win rate |
+|---|---|---|---|---|
+| Version 4 | 100 | 251.74 | 19.44 | 11% |
+| Version 4 | 500 | 252.06 | 18.86 | 5.4% |
+| **Version 4.1** | 100 | **262.72** | **17.57** | **69%** |
+| **Version 4.1** | 500 | **262.56** | **16.51** | **64.8%** |
+
+### Each change alone and combined (on Version 4)
+
+R4w is R4 with `dot_d(30)`: pellets seen in a straight line up to the wall, instead of 9 cells.
+
+| Variant | Avg (1–100) | Win (1–100) | Avg (1–500) | Std (1–500) | Win (1–500) |
+|---|---|---|---|---|---|
+| Version 4 | 251.74 | 11% | 252.06 | 18.86 | 5.4% |
+| R4w | 253.64 | 23% | 254.70 | 30.81 | 24.6% |
+| R4s | 240.91 | 21% | 241.83 | 16.73 | 19.4% |
+| R5 to the centre | 208.11 | 1% | 210.83 | 31.28 | 3.2% |
+| R4w + R4s | 254.81 | 38% | 255.86 | 31.11 | 40.6% |
+| R4w + R5 to the centre | 210.19 | 1% | 213.32 | 32.16 | 3.8% |
+| **R4s + R5 to the centre (kept)** | **262.72** | **69%** | **262.56** | **16.51** | **64.8%** |
+| R4w + R4s + R5 to the centre | 262.94 | 71% | 261.86 | 17.38 | 64.8% |
+
+- R4s and R5 to the centre only work together. Going to the centre alone is worse than Version 4, and R4s alone is also worse
+- Adding R4w on top gives the same win rate on 500 seeds (only +2% on the first 100), so it was not kept: one less change for the same result
