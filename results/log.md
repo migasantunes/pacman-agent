@@ -420,3 +420,21 @@ R4w is R4 with `dot_d(30)`: pellets seen in a straight line up to the wall, inst
 
 - R4s and R5 to the centre only work together. Going to the centre alone is worse than Version 4, and R4s alone is also worse
 - Adding R4w on top gives the same win rate on 500 seeds (only +2% on the first 100), so it was not kept: one less change for the same result
+
+## Version 4.2
+
+Before accepting Version 4.1, we removed each feature added since Version 0, one at a time, then in growing combinations (seeds 1–500). Two features turned out not to help anymore, so they were removed:
+
+- **R1** (danger ahead → first safe direction): every other rule already only takes a `safe_d` direction, so R1 is not needed
+- **Junction view** in `corridor_ghost_d`: the corridor now ends at the junction. Pac-Man no longer looks at the junction's exits or the line past it
+
+`danger_ahead` and `ghost_not_moving_away` were removed, since only these two features used them. All other rules are the same as Version 4.1.
+
+### Results
+
+| Version | Seeds | Avg score | Std | Win rate |
+|---|---|---|---|---|
+| Version 4.1 | 100 | 262.72 | 17.57 | 69% |
+| Version 4.1 | 500 | 262.56 | 16.51 | 64.8% |
+| **Version 4.2** | 100 | **264.75** | **16.39** | **72%** |
+| **Version 4.2** | 500 | **263.19** | **17.32** | **72.2%** |
