@@ -357,3 +357,25 @@ Pac-Man eats more ghosts, and each ghost eaten is one less dangerous ghost on th
 | `frightened_side_d` up to 6 cells | 312.16 | 16.54 | 92.2% | Same result, longer range |
 | `frightened_approaching_d` range 10 or 30 | 286.86 / 287.21 | 34.52 / 34.40 | 19.6% / 20.0% | Fewer wins than Version 3 |
 | v3.1 + pellet on a side cell (after R5m) + counter-clockwise exploration | 327.74 | | 94.4% | +1.6% wins for 2 more rules and 1 more perception. Not worth the extra complexity |
+
+## Version 3.2
+
+Before accepting Version 3.1, we removed each feature added since Version 0, one at a time, then in growing combinations (seeds 1–500). Two features turned out not to help anymore, so they were removed:
+
+- **`corridor_ghost_d`**: `safe_d` is now only not `blocked_d` and not `next_cell_unsafe_d`. Its power-pellet escape and junction view go with it
+- **`frightened_approaching_d` in R2**: R2 now only uses `frightened_side_d` (Version 3.1)
+
+`ghost_not_moving_away` was removed, since only `corridor_ghost_d` used it. All other rules are the same as Version 3.1. R1 stays, but `danger_ahead` now only means a dangerous ghost is on or next to the next cell in the current direction.
+
+| Rule | Condition | Action | Description |
+|---|---|---|---|
+| R2 | `frightened_side_d` and `safe_d` | `d` + remember | A frightened ghost is entering the line from a side cell, go and eat it |
+
+### Results
+
+| Version | Seeds | Avg score | Std | Win rate |
+|---|---|---|---|---|
+| Version 3.1 | 100 | 312.17 | 12.01 | 95% |
+| Version 3.1 | 500 | 312.10 | 14.85 | 92.8% |
+| **Version 3.2** | 100 | **320.13** | **16.83** | **99%** |
+| **Version 3.2** | 500 | **320.33** | **15.05** | **95.6%** |
