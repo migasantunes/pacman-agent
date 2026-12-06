@@ -318,3 +318,42 @@ The bug was that if there was only a corner, not a junction, the code would trea
 The average score held, but the number of wins dropped significantly (79% -> 33%)
 
 We are treating this bug fix as a new version intirely because it marks a fall in performance, derived from a bug fix, and we want to keep track of the performance of the agent with the corrected perception.
+
+## Version 3.1
+
+Pac-Man sees the first cell of every side opening along a straight line, but no perception used that cell for hunting. `frightened_approaching_d` only checks the straight line, so a frightened ghost about to enter the line from a side corridor was ignored, and Pac-Man walked past it.
+
+Frightened ghosts cannot reverse. A frightened ghost on a side cell, moving into the line, has to enter the line. If the side cell is next to one of the first 3 cells of the line, Pac-Man meets it there and eats it. At 1–2 cells the catch is guaranteed. At 3 cells the ghost reaches the line one step earlier and can sometimes turn away. This is the same reasoning as Version 2 - Hunting, extended from the straight line to its side cells.
+
+### New perception
+
+| Perception | Meaning |
+|---|---|
+| `frightened_side_d` | A frightened ghost is on the first cell of a side opening (junction branch or corner) of one of the first 3 cells of the straight line in direction `d`, and is moving into the line |
+
+### Production system
+
+R2 changed. All other rules are the same as Version 3.
+
+| Rule | Condition | Action | Description |
+|---|---|---|---|
+| R2 | (`frightened_approaching_d` or `frightened_side_d`) and `safe_d` | `d` + remember | A frightened ghost is coming towards Pac-Man, in line or entering the line from a side cell, go and eat it |
+
+### Results
+
+| Version | Seeds | Avg score | Std | Win rate |
+|---|---|---|---|---|
+| Version 3 | 100 | 288.55 | 33.96 | 33% |
+| Version 3 | 500 | 286.73 | 35.12 | 34.8% |
+| **Version 3.1** | 100 | **312.17** | **12.01** | **95%** |
+| **Version 3.1** | 500 | **312.10** | **14.85** | **92.8%** |
+
+Pac-Man eats more ghosts, and each ghost eaten is one less dangerous ghost on the map during the frightened period, so he dies much less often. The win rate is back above Version 2.1 (79%), now with a perception that respects the vision rule.
+
+### Variants tested (seeds 1–500, not kept)
+
+| Variant | Avg score | Std | Win rate | Why not kept |
+|---|---|---|---|---|
+| `frightened_side_d` up to 6 cells | 312.16 | 16.54 | 92.2% | Same result, longer range |
+| `frightened_approaching_d` range 10 or 30 | 286.86 / 287.21 | 34.52 / 34.40 | 19.6% / 20.0% | Fewer wins than Version 3 |
+| v3.1 + pellet on a side cell (after R5m) + counter-clockwise exploration | 327.74 | | 94.4% | +1.6% wins for 2 more rules and 1 more perception. Not worth the extra complexity |
