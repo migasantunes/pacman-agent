@@ -307,9 +307,9 @@ R3s only decides the turn into the branch, the normal eating rules then take Pac
 - k ≤ 3 and k ≤ 4 also catch the normal 3–4 cell links between rows, so Pac-Man leaves rows half eaten (the problem R3a fixed)
 - The value k = 2 was tuned on this map
 
-# Version 3
+## Version 3
 
-## Bug fix
+### Bug fix
 
 This new version is identical to Version 2.1, except for a bug fix in the perception `corridor_ghost_d`. 
 
@@ -357,3 +357,7 @@ Pac-Man eats more ghosts, and each ghost eaten is one less dangerous ghost on th
 | `frightened_side_d` up to 6 cells | 312.16 | 16.54 | 92.2% | Same result, longer range |
 | `frightened_approaching_d` range 10 or 30 | 286.86 / 287.21 | 34.52 / 34.40 | 19.6% / 20.0% | Fewer wins than Version 3 |
 | v3.1 + pellet on a side cell (after R5m) + counter-clockwise exploration | 327.74 | | 94.4% | +1.6% wins for 2 more rules and 1 more perception. Not worth the extra complexity |
+
+## Version 4_NoMemory
+
+This is a reserve version. It is exactly the same as Version 3, but without memory. In case the use of memory for the coordinate is considered outside the rules.
