@@ -345,11 +345,32 @@ def can_wander(game_state, d):
     # d is safe and is not a reversal of the current direction
     return safe(game_state, d) and game_state['pacman']['direction'] != game_engine.opposite_direction(d)
 
-def longest_corridor(game_state, d):
-    # d is the wandering direction with the longest open straight line. Ties broken by centre_order.
-    order = centre_order(game_state)
-    options = [o for o in order if can_wander(game_state, o)]
-    if not options:
-        return False
-    best = min(options, key=lambda o: (-open_length(game_state, o), order.index(o)))
-    return best == d
+def pellet_side(game_state, d):
+    # A pellet or power pellet on the first cell of a side opening of the straight line in direction d
+    grid, grid_size = game_state['grid'], game_state['grid_size']
+    pacman = game_state['pacman']
+    pos = (pacman['x'], pacman['y'])
+    while True:
+        pos = game_engine.compute_new_pos(pos, d)
+        if not game_engine.valid_position(pos[0], pos[1], grid):
+            return False
+        for side in game_engine.get_valid_directions(pos, grid, grid_size):
+            if side in (d, game_engine.opposite_direction(d)):
+                continue
+            x, y = game_engine.compute_new_pos(pos, side)
+            if grid[y][x] in (game_engine.DOT, game_engine.POWER_PELLET):
+                return True
+
+def towards_side_pellet(game_state, d):
+    # d is the first wandering direction (in centre_order) with a pellet on a side cell of its line
+    for o in centre_order(game_state):
+        if can_wander(game_state, o) and pellet_side(game_state, o):
+            return o == d
+    return False
+
+def towards_centre(game_state, d):
+    # d is the first wandering direction in centre_order
+    for o in centre_order(game_state):
+        if can_wander(game_state, o):
+            return o == d
+    return False

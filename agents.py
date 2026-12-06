@@ -103,19 +103,24 @@ def pacman_reactive_agent(game_state):
     if P.dot_down(game_state, range=2) and P.safe(game_state, 'down'):   return down(game_state)
     if P.dot_right(game_state, range=2) and P.safe(game_state, 'right'): return right(game_state)
 
-    # R4 - pellet visible in line
-    if P.dot_up(game_state, range=10) and P.safe(game_state, 'up'):       return up(game_state)
-    if P.dot_left(game_state, range=10) and P.safe(game_state, 'left'):   return left(game_state)
-    if P.dot_down(game_state, range=10) and P.safe(game_state, 'down'):   return down(game_state)
-    if P.dot_right(game_state, range=10) and P.safe(game_state, 'right'): return right(game_state)
+    # R4w - pellet visible in line, up to the wall
+    if P.dot_up(game_state, range=30) and P.safe(game_state, 'up'):       return up(game_state)
+    if P.dot_left(game_state, range=30) and P.safe(game_state, 'left'):   return left(game_state)
+    if P.dot_down(game_state, range=30) and P.safe(game_state, 'down'):   return down(game_state)
+    if P.dot_right(game_state, range=30) and P.safe(game_state, 'right'): return right(game_state)
 
-    
+    # R4s - pellet on the first cell of a side opening of a line -> go along that line
+    if P.towards_side_pellet(game_state, 'up'):    return up(game_state)
+    if P.towards_side_pellet(game_state, 'left'):  return left(game_state)
+    if P.towards_side_pellet(game_state, 'down'):  return down(game_state)
+    if P.towards_side_pellet(game_state, 'right'): return right(game_state)
+
     # Layer 4 - Exploration
-    # R5 - wandering direction with the longest open straight line (ties: towards the centre, vertical first)
-    if P.longest_corridor(game_state, 'up'):    return up(game_state)
-    if P.longest_corridor(game_state, 'left'):  return left(game_state)
-    if P.longest_corridor(game_state, 'down'):  return down(game_state)
-    if P.longest_corridor(game_state, 'right'): return right(game_state)
+    # R5 - first wandering direction towards the centre of the map (vertical first)
+    if P.towards_centre(game_state, 'up'):    return up(game_state)
+    if P.towards_centre(game_state, 'left'):  return left(game_state)
+    if P.towards_centre(game_state, 'down'):  return down(game_state)
+    if P.towards_centre(game_state, 'right'): return right(game_state)
 
     # Last resort - no safe direction at all
     # Fallback 1 - at least survive this step

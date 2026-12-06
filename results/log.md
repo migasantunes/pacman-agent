@@ -358,6 +358,6 @@ Pac-Man eats more ghosts, and each ghost eaten is one less dangerous ghost on th
 | `frightened_approaching_d` range 10 or 30 | 286.86 / 287.21 | 34.52 / 34.40 | 19.6% / 20.0% | Fewer wins than Version 3 |
 | v3.1 + pellet on a side cell (after R5m) + counter-clockwise exploration | 327.74 | | 94.4% | +1.6% wins for 2 more rules and 1 more perception. Not worth the extra complexity |
 
-## Version 4_NoMemory
+## Version 4
 
 This is a reserve version. It is exactly the same as Version 3, but without memory. In case the use of memory for the coordinate is considered outside the rules.
