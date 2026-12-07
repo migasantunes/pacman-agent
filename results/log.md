@@ -480,3 +480,15 @@ Result: 199.61 ± 30.11, 0% wins (Version 4.2: 264.75 ± 16.39, 72%).
 ## Version 5.2
 
 Merge of Version 5.1 (no map knowledge) and Version 5 - Fix view (new vision rule).
+
+## Version 5.3
+
+Without seeing side cells, two rules stopped helping, so they were removed (tested one at a time and stacked, seeds 1–500):
+
+- **R2** (hunting): chasing frightened ghosts pulls Pac-Man away from the pellets. `frightened_approaching_d` removed too
+- **R3s** (short side branch): turning into short branches no longer pays off
+
+| Version | Seeds | Avg score | Std | Win rate |
+|---|---|---|---|---|
+| Version 5.2 | 100 | 241.73 | 35.08 | 5% |
+| **Version 5.3** | 100 | **235.65** | **62.25** | **64%** |

@@ -72,20 +72,7 @@ def pacman_reactive_agent(game_state):
 
     # Survival: every rule below only takes a safe direction (safe_d)
 
-    # Layer 2 - Hunting
-    # R2 - frightened ghost in line, coming towards Pac-Man -> go towards it
-    if P.frightened_approaching(game_state, 'up') and P.safe(game_state, 'up'):       return up(game_state)
-    if P.frightened_approaching(game_state, 'left') and P.safe(game_state, 'left'):   return left(game_state)
-    if P.frightened_approaching(game_state, 'down') and P.safe(game_state, 'down'):   return down(game_state)
-    if P.frightened_approaching(game_state, 'right') and P.safe(game_state, 'right'): return right(game_state)
-
     # Layer 3 - Eating
-    # R3s - pellet in the next cell of a short side branch -> clean it now (FOR K<=2)
-    if P.dot_up(game_state, range=2) and not P.moving_up(game_state) and P.open_length(game_state, 'up') <= 2 and P.safe(game_state, 'up'):             return up(game_state)
-    if P.dot_left(game_state, range=2) and not P.moving_left(game_state) and P.open_length(game_state, 'left') <= 2 and P.safe(game_state, 'left'):     return left(game_state)
-    if P.dot_down(game_state, range=2) and not P.moving_down(game_state) and P.open_length(game_state, 'down') <= 2 and P.safe(game_state, 'down'):     return down(game_state)
-    if P.dot_right(game_state, range=2) and not P.moving_right(game_state) and P.open_length(game_state, 'right') <= 2 and P.safe(game_state, 'right'): return right(game_state)
-
     # R3a - pellet in the next cell, in the direction already moving -> keep going
     if P.dot_up(game_state, range=2) and P.moving_up(game_state) and P.safe(game_state, 'up'):          return up(game_state)
     if P.dot_left(game_state, range=2) and P.moving_left(game_state) and P.safe(game_state, 'left'):    return left(game_state)

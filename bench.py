@@ -70,8 +70,14 @@ if __name__ == "__main__":
         w.writerow(["seed", "score", "won"])
         w.writerows(rows)
 
-    # Summary file 
+    # Summary file
     new_summary = not os.path.exists(SUMMARY_FILE)
+    if not new_summary:
+        # Drop empty rows (e.g. left by a spreadsheet editor) so the new row goes right after the last result
+        with open(SUMMARY_FILE, newline="") as f:
+            lines = [l for l in f.read().splitlines() if l.strip(", \t")]
+        with open(SUMMARY_FILE, "w", newline="") as f:
+            f.write("\n".join(lines) + "\n")
     with open(SUMMARY_FILE, "a", newline="") as f:
         w = csv.writer(f)
         if new_summary:
