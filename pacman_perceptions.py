@@ -300,3 +300,12 @@ def open_length(game_state, d):
 def can_wander(game_state, d):
     # d is safe and is not a reversal of the current direction
     return safe(game_state, d) and game_state['pacman']['direction'] != game_engine.opposite_direction(d)
+
+def longest_corridor(game_state, d):
+    # d is the wandering direction with the longest open straight line.
+    # Ties: fixed order up, left, down, right
+    options = [o for o in ['up', 'left', 'down', 'right'] if can_wander(game_state, o)]
+    if not options:
+        return False
+    best = max(options, key=lambda o: open_length(game_state, o))
+    return best == d
