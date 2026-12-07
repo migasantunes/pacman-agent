@@ -7,7 +7,7 @@ pygame.init()
 
 # Constants
 WINDOW_WIDTH, WINDOW_HEIGHT = 600, 600
-FPS = 0
+FPS = 25
 VISUALISE = True
 
 #FPS = 0

@@ -136,7 +136,6 @@ def blinky_agent(ghost, game_state):
     grid = game_state['grid']
     grid_size = game_state['grid_size']
 
-
     directions = game_engine.get_valid_directions((ghost['x'],ghost['y']), grid, grid_size)    
     op = game_engine.opposite_direction(ghost['direction'])
     if len(directions)>1 and op in directions:    
@@ -155,8 +154,7 @@ def blinky_agent(ghost, game_state):
             best_dist = cand_dist
             best_pos = cand_pos
             best_dir = dir
-    ghost['direction'] = best_dir
-    
+    ghost['direction'] = best_dir 
     
 def pinky_agent(ghost, game_state):
     #moves to 4 cells in front of pacman
@@ -185,7 +183,6 @@ def pinky_agent(ghost, game_state):
             best_pos = cand_pos
             best_dir = dir
     ghost['direction'] = best_dir
-
     
 def inky_agent(ghost, game_state):
     random_walk(ghost, game_state)
@@ -198,14 +195,11 @@ def clyde_agent(ghost, game_state):
         blinky_agent(ghost, game_state)
     else:
         random_walk(ghost, game_state)
-    
-
 
 def run_away_from_pacman(ghost, game_state):
     pacman = game_state['pacman']
     grid = game_state['grid']
     grid_size = game_state['grid_size']
-
 
     directions = game_engine.get_valid_directions((ghost['x'],ghost['y']), grid, grid_size)    
     op = game_engine.opposite_direction(ghost['direction'])
@@ -226,9 +220,6 @@ def run_away_from_pacman(ghost, game_state):
             best_pos = cand_pos
             best_dir = dir
     ghost['direction'] = best_dir
-    
-    
-
 
 def get_neighbours(s, valid_positions):
     valid_neighbours = []
@@ -238,7 +229,3 @@ def get_neighbours(s, valid_positions):
             if (x, y) in valid_positions:
                 valid_neighbours.append(valid_positions.index((x,y)))
     return valid_neighbours
-            
-
-    
-    
