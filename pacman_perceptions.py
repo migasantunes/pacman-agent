@@ -253,15 +253,24 @@ def next_cell_unsafe(game_state, d):
 def corridor_ghost(game_state, d):
     # True if a dangerous ghost is on the straight line in direction d, up to the wall
     # If a power pellet is reached before any ghost is seen, the corridor is an escape
+    # A dangerous ghost 4 or more cells away that is moving away from Pac-Man (direction d) is ignored:
+    # ghosts cannot reverse, so it cannot turn back towards Pac-Man on this line
+    
     grid = game_state['grid']
     pacman = game_state['pacman']
     pos = (pacman['x'], pacman['y'])
+    k = 0
     while True:
         pos = game_engine.compute_new_pos(pos, d)
+        k += 1
         if not game_engine.valid_position(pos[0], pos[1], grid):  # wall: end of the line
             return False
-        if dangerous_ghost_at(game_state, pos):
-            return True
+        ghosts_here = [g for g in game_state['ghosts']
+                       if g['alive'] and not g['scared'] and (g['x'], g['y']) == pos]
+        if ghosts_here:
+            moving_away = all(g['direction'] == d for g in ghosts_here)
+            if k <= 3 or not moving_away:
+                return True
         if grid[pos[1]][pos[0]] == game_engine.POWER_PELLET:  # power pellet first = escape
             return False
 

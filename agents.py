@@ -72,6 +72,8 @@ def pacman_reactive_agent(game_state):
 
     # Survival: every rule below only takes a safe direction (safe_d)
 
+    #layer 2 - hunting
+
     # Layer 3 - Eating
     # R3a - pellet in the next cell, in the direction already moving -> keep going
     if P.dot_up(game_state, range=2) and P.moving_up(game_state) and P.safe(game_state, 'up'):          return up(game_state)
@@ -86,10 +88,10 @@ def pacman_reactive_agent(game_state):
     if P.dot_right(game_state, range=2) and P.safe(game_state, 'right'): return right(game_state)
 
     # R4 - pellet visible in line
-    if P.dot_up(game_state, range=10) and P.safe(game_state, 'up'):       return up(game_state)
-    if P.dot_left(game_state, range=10) and P.safe(game_state, 'left'):   return left(game_state)
-    if P.dot_down(game_state, range=10) and P.safe(game_state, 'down'):   return down(game_state)
-    if P.dot_right(game_state, range=10) and P.safe(game_state, 'right'): return right(game_state)
+    if P.dot_up(game_state, range=100) and P.safe(game_state, 'up'):       return up(game_state)
+    if P.dot_left(game_state, range=100) and P.safe(game_state, 'left'):   return left(game_state)
+    if P.dot_down(game_state, range=100) and P.safe(game_state, 'down'):   return down(game_state)
+    if P.dot_right(game_state, range=100) and P.safe(game_state, 'right'): return right(game_state)
 
     # Layer 4 - Exploration
     # R5 - first wandering direction towards the centre of the map (vertical first)

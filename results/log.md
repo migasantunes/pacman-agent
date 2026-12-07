@@ -492,3 +492,27 @@ Without seeing side cells, two rules stopped helping, so they were removed (test
 |---|---|---|---|---|
 | Version 5.2 | 100 | 241.73 | 35.08 | 5% |
 | **Version 5.3** | 100 | **235.65** | **62.25** | **64%** |
+
+## Version 5.4
+
+Two changes on Version 5.3, tested one at a time and then together:
+
+- **R4 sees pellets up to the wall**: `dot_d(10)` became `dot_d(100)`. Pac-Man already sees in a straight line up to the wall, so the 9-cell limit was only our choice. Seeing pellets at the far end of a line helps him find the last ones
+- **corridor_ghost_d ignores a far ghost moving away**: cells are numbered from the one next to Pac-Man. A dangerous ghost on cells 1–3 always counts. On cell 4 or farther, if every dangerous ghost on that cell moves in direction `d` (away from Pac-Man), it is ignored and the scan goes on. Dangerous ghosts cannot reverse (only in a dead end), so a ghost moving away on the line cannot turn back towards Pac-Man. The power-pellet escape stays
+
+### Production system
+
+R4 and `corridor_ghost_d` changed. All other rules are the same as Version 5.3.
+
+| Rule | Condition | Action | Description |
+|---|---|---|---|
+| R4 | `dot_d(100)` and `safe_d` | `d` | A pellet is visible in line, up to the wall, go towards it |
+
+### Each change alone and combined (on Version 5.3)
+
+| Variant | Seeds | Avg score | Std | Win rate |
+|---|---|---|---|---|
+| Version 5.3 | 100 | 235.65 | 62.25 | 64% |
+| R4 up to the wall | 100 | 237.39 | 61.62 | 70% |
+| **R4 up to the wall + far ghost moving away (kept)** | 100 | **235.94** | **65.99** | **74%** |
+
