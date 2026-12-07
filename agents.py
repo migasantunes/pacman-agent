@@ -106,10 +106,10 @@ def pacman_reactive_agent(game_state):
 
     # Layer 4 - Exploration
     # R5 - first wandering direction towards the centre of the map (vertical first)
-    if P.towards_centre(game_state, 'up'):    return up(game_state)
-    if P.towards_centre(game_state, 'left'):  return left(game_state)
-    if P.towards_centre(game_state, 'down'):  return down(game_state)
-    if P.towards_centre(game_state, 'right'): return right(game_state)
+    if P.longest_corridor(game_state, 'up'):    return up(game_state)
+    if P.longest_corridor(game_state, 'left'):  return left(game_state)
+    if P.longest_corridor(game_state, 'down'):  return down(game_state)
+    if P.longest_corridor(game_state, 'right'): return right(game_state)
 
     # Last resort - no safe direction at all
     # Fallback 1 - at least survive this step

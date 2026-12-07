@@ -231,12 +231,12 @@ def dangerous_ghost_at(game_state, pos):
     return False
 
 def blocked(game_state, d):
-    # True if Pac-Man cannot (wall) or must not (ghost house) move in direction d
+    # True if Pac-Man cannot (wall) or must not move in direction d
     pacman = game_state['pacman']
     pos = (pacman['x'], pacman['y'])
     if d not in game_engine.get_valid_directions(pos, game_state['grid'], game_state['grid_size']):
         return True
-    return (pos, d) in {((13, 11), 'down'), ((14, 11), 'down')} # These are the ghost house entrance
+    return False
 
 def next_cell_unsafe(game_state, d):
     # True if a dangerous ghost is on the next cell in direction d or on the cell after it (same line).
@@ -296,24 +296,7 @@ def open_length(game_state, d):
             return k
         k += 1
 
-def centre_order(game_state):
-    # Tie-break order while wandering: towards the centre of the map first, vertical axis first.
-    # Example: Pac-Man in the bottom-left quarter -> up, right, left, down
-    pacman = game_state['pacman']
-    width, height = game_state['grid_size']
-    vertical = 'up' if pacman['y'] > (height - 1) / 2 else 'down'
-    horizontal = 'left' if pacman['x'] > (width - 1) / 2 else 'right'
-    return [vertical, horizontal,
-            game_engine.opposite_direction(horizontal),
-            game_engine.opposite_direction(vertical)]
 
 def can_wander(game_state, d):
     # d is safe and is not a reversal of the current direction
     return safe(game_state, d) and game_state['pacman']['direction'] != game_engine.opposite_direction(d)
-
-def towards_centre(game_state, d):
-    # d is the first wandering direction in centre_order
-    for o in centre_order(game_state):
-        if can_wander(game_state, o):
-            return o == d
-    return False
