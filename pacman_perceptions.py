@@ -249,21 +249,35 @@ def next_cell_unsafe(game_state, d):
             return True
     return False
 
+def corridor_ghost(game_state, d, max_steps=30):
+    # True if the corridor in direction d is dangerous
+    # If a power pellet is reached before any ghost is seen, the corridor is an escape
+    grid, grid_size = game_state['grid'], game_state['grid_size']
+    pacman = game_state['pacman']
+    pos, came = (pacman['x'], pacman['y']), d
+    for _ in range(max_steps):
+        pos = game_engine.compute_new_pos(pos, came)
+        if dangerous_ghost_at(game_state, pos):
+            return True
+        if grid[pos[1]][pos[0]] == game_engine.POWER_PELLET:  # power pellet first = escape
+            return False
+        exits = game_engine.get_valid_directions(pos, grid, grid_size)
+        if len(exits) >= 3:  # junction reached: the corridor ends here
+            return False
+        forward = [e for e in exits if e != game_engine.opposite_direction(came)]
+        if not forward:  # dead end
+            return False
+        if forward[0] != came:  # corner: only the first cell around it is visible
+            return dangerous_ghost_at(game_state, game_engine.compute_new_pos(pos, forward[0]))
+    return False
+
 def safe(game_state, d):
     # The next cell can't be reached by a ghost this tick.
     return not blocked(game_state, d) and not next_cell_unsafe(game_state, d)
 
-def danger_ahead(game_state):
-    # Pac-Man's current direction is open but not safe.
-    cur = game_state['pacman']['direction']
-    return not blocked(game_state, cur) and not safe(game_state, cur)
-
 # Hunting perceptions
 
-def frightened_side(game_state, d, max_k=3):
-    # True if a frightened ghost is on the first cell of a side opening, at most max_k cells
-    # away along the line, and is moving into the line. Frightened ghosts can't reverse.
-    grid, grid_size = game_state['grid'], game_state['grid_size']
+def frightened_approaching(game_state, d, dist=6):
     pacman = game_state['pacman']
     pos = (pacman['x'], pacman['y'])
     for _ in range(max_k):
@@ -281,18 +295,6 @@ def frightened_side(game_state, d, max_k=3):
     return False
 
 # Exploration perceptions
-
-def visible_pellet(game_state, d, max_range=10):
-    # Position of the nearest pellet seen in a straight line in direction d, or None.
-    pacman = game_state['pacman']
-    pos = (pacman['x'], pacman['y'])
-    for k in range(1, max_range):
-        cell = game_engine.compute_new_pos(pos, d, k)
-        if not game_engine.valid_position(cell[0], cell[1], game_state['grid']):
-            return None
-        if game_state['grid'][cell[1]][cell[0]] in (game_engine.DOT, game_engine.POWER_PELLET):
-            return cell
-    return None
 
 def open_length(game_state, d):
     # Number of open cells in a straight line in direction d before the next wall
@@ -320,27 +322,32 @@ def can_wander(game_state, d):
     # d is safe and is not a reversal of the current direction
     return safe(game_state, d) and game_state['pacman']['direction'] != game_engine.opposite_direction(d)
 
-def towards_memory(game_state, d):
-    # d is the wandering direction whose next cell is closest to the remembered pellet.
-    # Ties broken by centre_order.
-    target = game_state['pacman'].get('pellet_memory') # The pellet in memory, or None
-    if target is None:
-        return False
+def pellet_side(game_state, d):
+    # A pellet or power pellet on the first cell of a side opening of the straight line in direction d
+    grid, grid_size = game_state['grid'], game_state['grid_size']
     pacman = game_state['pacman']
     pos = (pacman['x'], pacman['y'])
-    order = centre_order(game_state)
-    options = [o for o in order if can_wander(game_state, o)]
-    if not options:
-        return False
-    best = min(options, key=lambda o: (game_engine.manhattan_distance(game_engine.compute_new_pos(pos, o), target),
-                                       order.index(o)))
-    return best == d
+    while True:
+        pos = game_engine.compute_new_pos(pos, d)
+        if not game_engine.valid_position(pos[0], pos[1], grid):
+            return False
+        for side in game_engine.get_valid_directions(pos, grid, grid_size):
+            if side in (d, game_engine.opposite_direction(d)):
+                continue
+            x, y = game_engine.compute_new_pos(pos, side)
+            if grid[y][x] in (game_engine.DOT, game_engine.POWER_PELLET):
+                return True
 
-def longest_corridor(game_state, d):
-    # d is the wandering direction with the longest open straight line. Ties broken by centre_order.
-    order = centre_order(game_state)
-    options = [o for o in order if can_wander(game_state, o)]
-    if not options:
-        return False
-    best = min(options, key=lambda o: (-open_length(game_state, o), order.index(o)))
-    return best == d
+def towards_side_pellet(game_state, d):
+    # d is the first wandering direction (in centre_order) with a pellet on a side cell of its line
+    for o in centre_order(game_state):
+        if can_wander(game_state, o) and pellet_side(game_state, o):
+            return o == d
+    return False
+
+def towards_centre(game_state, d):
+    # d is the first wandering direction in centre_order
+    for o in centre_order(game_state):
+        if can_wander(game_state, o):
+            return o == d
+    return False
