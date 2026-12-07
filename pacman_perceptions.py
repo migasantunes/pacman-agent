@@ -272,23 +272,26 @@ def corridor_ghost(game_state, d, max_steps=30):
     return False
 
 def safe(game_state, d):
-    # The next cell can't be reached by a ghost this tick and its corridor has no dangerous ghost.
-    return (not blocked(game_state, d)
-            and not next_cell_unsafe(game_state, d)
-            and not corridor_ghost(game_state, d))
+    # The next cell can't be reached by a ghost this tick.
+    return not blocked(game_state, d) and not next_cell_unsafe(game_state, d)
 
 # Hunting perceptions
 
 def frightened_approaching(game_state, d, dist=6):
     pacman = game_state['pacman']
-    towards_pacman = game_engine.opposite_direction(d)
-    for v in range(1, dist):
-        x, y = game_engine.compute_new_pos((pacman['x'], pacman['y']), d, v)
-        if not game_engine.valid_position(x, y, game_state['grid']):
+    pos = (pacman['x'], pacman['y'])
+    for _ in range(max_k):
+        pos = game_engine.compute_new_pos(pos, d)
+        if not game_engine.valid_position(pos[0], pos[1], grid):
             return False
-        for ghost in game_state['ghosts']:
-            if ghost['alive'] and ghost['scared'] and (ghost['x'], ghost['y']) == (x, y):
-                return ghost['direction'] == towards_pacman
+        for side in game_engine.get_valid_directions(pos, grid, grid_size):
+            if side in (d, game_engine.opposite_direction(d)):
+                continue
+            cell = game_engine.compute_new_pos(pos, side)
+            for ghost in game_state['ghosts']:
+                if (ghost['alive'] and ghost['scared'] and (ghost['x'], ghost['y']) == cell
+                        and ghost['direction'] == game_engine.opposite_direction(side)):
+                    return True
     return False
 
 # Exploration perceptions
