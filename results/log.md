@@ -464,13 +464,6 @@ R5 changed. All other rules are the same as Version 4.2.
 |---|---|---|---|
 | R5 | `longest_corridor_d` | `d` | Nothing in sight, go the way with the longest open straight line |
 
-### Results
-
-| Version | Seeds | Avg score | Std | Win rate |
-|---|---|---|---|---|
-| Version 4.2 | 100 | 264.75 | 16.39 | 72% |
-| **Version 5** | 100 | **292.49** | **8.18** | **90%** |
-
 Removing all map knowledge did not cost performance: with the longest corridor as R5, Version 5 wins more often than Version 4.2
 
 ## Version 5 - Fix view (Made before Version 5.1 changes)
@@ -483,3 +476,7 @@ New vision rule: Pac-Man only sees in the 4 directions, in a straight line up to
 - **`safe_d`**: not `blocked_d` and not `corridor_ghost_d`
 
 Result: 199.61 ± 30.11, 0% wins (Version 4.2: 264.75 ± 16.39, 72%).
+
+## Version 5.2
+
+Merge of Version 5.1 (no map knowledge) and Version 5 - Fix view (new vision rule).
