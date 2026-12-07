@@ -434,3 +434,14 @@ Before accepting Version 4.1, we removed each feature added since Version 0, one
 - **Junction view** in `corridor_ghost_d`: the corridor now ends at the junction. Pac-Man no longer looks at the junction's exits or the line past it
 
 `danger_ahead` and `ghost_not_moving_away` were removed, since only these two features used them. All other rules are the same as Version 4.1.
+
+## Version 5 - Fix view
+
+New vision rule: Pac-Man only sees in the 4 directions, in a straight line up to the wall. He cannot see the side cells of junctions or corners, and cannot tell if a cell ahead is a junction or a corner. Changes from Version 4.2:
+
+- **R4s**: removed, it used pellets on side cells. `pellet_side_d` and `towards_side_pellet_d` removed too
+- **`corridor_ghost_d`**: scans the straight line up to the wall. No more stopping at the junction or looking past a corner. The power-pellet escape stays
+- **`next_cell_unsafe_d`**: only the next cell and the one after it, on the same line. Only used by F1 now
+- **`safe_d`**: not `blocked_d` and not `corridor_ghost_d`
+
+Result: 199.61 ± 30.11, 0% wins (Version 4.2: 264.75 ± 16.39, 72%).
