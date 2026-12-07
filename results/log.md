@@ -471,4 +471,4 @@ R5 changed. All other rules are the same as Version 4.2.
 | Version 4.2 | 100 | 264.75 | 16.39 | 72% |
 | **Version 5** | 100 | **292.49** | **8.18** | **90%** |
 
-Removing all map knowledge did not cost performance: with the longest corridor as R5, Version 5 wins more often than Version 4.2.
+Removing all map knowledge did not cost performance: with the longest corridor as R5, Version 5 wins more often than Version 4.2
