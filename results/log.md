@@ -434,3 +434,41 @@ Before accepting Version 4.1, we removed each feature added since Version 0, one
 - **Junction view** in `corridor_ghost_d`: the corridor now ends at the junction. Pac-Man no longer looks at the junction's exits or the line past it
 
 `danger_ahead` and `ghost_not_moving_away` were removed, since only these two features used them. All other rules are the same as Version 4.1.
+
+## Version 5.1
+
+Version 4.2 still used two pieces of information that Pac-Man cannot see from where he is, so they were removed:
+
+- **Ghost house entrance** in `blocked_d`: its coordinates were written by hand for this map. On the map the entrance is an empty cell like any other, so Pac-Man cannot tell it apart. `blocked_d` now only means a wall
+- **centre_order**: it used the map size and Pac-Man's position on it to know where the centre is. `towards_centre_d` is removed and the tie-break of `towards_side_pellet_d` is now the fixed order up, left, down, right
+
+Without the centre, R5 goes back to the longest corridor, now with the fixed order as tie-break.
+
+The coordinates of Pac-Man are now only used inside the perceptions, to know which cells he is seeing. The rules only receive true/false or corridor lengths, so if the map were shifted, every decision would be the same.
+
+### Changed perceptions
+
+| Perception | Meaning |
+|---|---|
+| `blocked_d` | The next cell is a wall |
+| `towards_side_pellet_d` | `d` is the first `can_wander_d` direction, in the order up, left, down, right, with `pellet_side_d` |
+| `longest_corridor_d` | `d` is the `can_wander_d` direction with the largest `open_length_d`. Ties: up, left, down, right |
+
+`centre_order` and `towards_centre_d` were removed.
+
+### Production system
+
+R5 changed. All other rules are the same as Version 4.2.
+
+| Rule | Condition | Action | Description |
+|---|---|---|---|
+| R5 | `longest_corridor_d` | `d` | Nothing in sight, go the way with the longest open straight line |
+
+### Results
+
+| Version | Seeds | Avg score | Std | Win rate |
+|---|---|---|---|---|
+| Version 4.2 | 100 | 264.75 | 16.39 | 72% |
+| **Version 5** | 100 | **292.49** | **8.18** | **90%** |
+
+Removing all map knowledge did not cost performance: with the longest corridor as R5, Version 5 wins more often than Version 4.2.
