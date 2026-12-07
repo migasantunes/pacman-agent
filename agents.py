@@ -104,12 +104,6 @@ def pacman_reactive_agent(game_state):
     if P.dot_down(game_state, range=10) and P.safe(game_state, 'down'):   return down(game_state)
     if P.dot_right(game_state, range=10) and P.safe(game_state, 'right'): return right(game_state)
 
-    # R4s - pellet on the first cell of a side opening of a line -> go along that line
-    if P.towards_side_pellet(game_state, 'up'):    return up(game_state)
-    if P.towards_side_pellet(game_state, 'left'):  return left(game_state)
-    if P.towards_side_pellet(game_state, 'down'):  return down(game_state)
-    if P.towards_side_pellet(game_state, 'right'): return right(game_state)
-
     # Layer 4 - Exploration
     # R5 - first wandering direction towards the centre of the map (vertical first)
     if P.longest_corridor(game_state, 'up'):    return up(game_state)

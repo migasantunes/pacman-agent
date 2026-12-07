@@ -464,11 +464,19 @@ R5 changed. All other rules are the same as Version 4.2.
 |---|---|---|---|
 | R5 | `longest_corridor_d` | `d` | Nothing in sight, go the way with the longest open straight line |
 
-### Results
-
-| Version | Seeds | Avg score | Std | Win rate |
-|---|---|---|---|---|
-| Version 4.2 | 100 | 264.75 | 16.39 | 72% |
-| **Version 5** | 100 | **292.49** | **8.18** | **90%** |
-
 Removing all map knowledge did not cost performance: with the longest corridor as R5, Version 5 wins more often than Version 4.2
+
+## Version 5 - Fix view (Made before Version 5.1 changes)
+
+New vision rule: Pac-Man only sees in the 4 directions, in a straight line up to the wall. He cannot see the side cells of junctions or corners, and cannot tell if a cell ahead is a junction or a corner. Changes from Version 4.2:
+
+- **R4s**: removed, it used pellets on side cells. `pellet_side_d` and `towards_side_pellet_d` removed too
+- **`corridor_ghost_d`**: scans the straight line up to the wall. No more stopping at the junction or looking past a corner. The power-pellet escape stays
+- **`next_cell_unsafe_d`**: only the next cell and the one after it, on the same line. Only used by F1 now
+- **`safe_d`**: not `blocked_d` and not `corridor_ghost_d`
+
+Result: 199.61 ± 30.11, 0% wins (Version 4.2: 264.75 ± 16.39, 72%).
+
+## Version 5.2
+
+Merge of Version 5.1 (no map knowledge) and Version 5 - Fix view (new vision rule).
