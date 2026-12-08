@@ -152,7 +152,6 @@ def ghost_frightened_down(game_state, range=1):
 def ghost_frightened_left(game_state, range=1):
     pacman = game_state['pacman']
     
-    
     visibility = 0
     while(visibility < range):
         ##check how far we can see. This is limited by both range and walls
@@ -223,20 +222,10 @@ def moving_right(game_state):
 
 # Survival perceptions
 
-def dangerous_ghost_at(game_state, pos):
-    # True if an alive, non-frightened ghost is on this cell
-    for ghost in game_state['ghosts']:
-        if ghost['alive'] and not ghost['scared'] and (ghost['x'], ghost['y']) == pos:
-            return True
-    return False
-
-def blocked(game_state, d):
-    # True if Pac-Man cannot (wall) or must not move in direction d
-    pacman = game_state['pacman']
-    pos = (pacman['x'], pacman['y'])
-    if d not in game_engine.get_valid_directions(pos, game_state['grid'], game_state['grid_size']):
-        return True
-    return False
+def dangerous_ghosts_at(game_state, pos):
+    # The alive, non-frightened ghosts on this cell (empty list = none)
+    return [g for g in game_state['ghosts']
+            if g['alive'] and not g['scared'] and (g['x'], g['y']) == pos]
 
 def next_cell_unsafe(game_state, d):
     # True if a dangerous ghost is on the next cell in direction d or on the cell after it (same line).
@@ -246,15 +235,14 @@ def next_cell_unsafe(game_state, d):
         x, y = game_engine.compute_new_pos(pos, d, k)
         if not game_engine.valid_position(x, y, game_state['grid']):
             return False
-        if dangerous_ghost_at(game_state, (x, y)):
+        if dangerous_ghosts_at(game_state, (x, y)):
             return True
     return False
 
 def corridor_ghost(game_state, d):
     # True if a dangerous ghost is on the straight line in direction d, up to the wall
     # If a power pellet is reached before any ghost is seen, the corridor is an escape
-    # A dangerous ghost 4 or more cells away that is moving away from Pac-Man (direction d) is ignored:
-    # ghosts cannot reverse, so it cannot turn back towards Pac-Man on this line
+    # A dangerous ghost 4 or more cells away that is moving away from Pac-Man is ignored
     
     grid = game_state['grid']
     pacman = game_state['pacman']
@@ -265,8 +253,7 @@ def corridor_ghost(game_state, d):
         k += 1
         if not game_engine.valid_position(pos[0], pos[1], grid):  # wall: end of the line
             return False
-        ghosts_here = [g for g in game_state['ghosts']
-                       if g['alive'] and not g['scared'] and (g['x'], g['y']) == pos]
+        ghosts_here = dangerous_ghosts_at(game_state, pos)
         if ghosts_here:
             moving_away = all(g['direction'] == d for g in ghosts_here)
             if k <= 3 or not moving_away:
@@ -276,7 +263,8 @@ def corridor_ghost(game_state, d):
 
 def safe(game_state, d):
     # d is open and its straight line has no dangerous ghost (or reaches a power pellet first).
-    return not blocked(game_state, d) and not corridor_ghost(game_state, d)
+    return (not {'up': wall_up, 'left': wall_left, 'down': wall_down, 'right': wall_right}[d](game_state) and 
+            not corridor_ghost(game_state, d))
 
 # Exploration perceptions
 
@@ -290,7 +278,6 @@ def open_length(game_state, d):
         if not game_engine.valid_position(cell[0], cell[1], game_state['grid']):
             return k
         k += 1
-
 
 def can_wander(game_state, d):
     # d is safe and is not a reversal of the current direction

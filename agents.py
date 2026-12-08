@@ -70,9 +70,9 @@ def right(game_state):
 def pacman_reactive_agent(game_state):
     P = pacman_perceptions
 
-    # Survival: every rule below only takes a safe direction (safe_d)
+    # Layer 1 - Survival: every rule below only takes a safe direction (safe_d)
 
-    # Layer 2 - Hunting
+    # Layer 2 - Hunting: This newer version does not hunt ghosts
 
     # Layer 3 - Eating
     # R3a - pellet in the next cell, in the direction already moving -> keep going
@@ -94,7 +94,7 @@ def pacman_reactive_agent(game_state):
     if P.dot_right(game_state, range=100) and P.safe(game_state, 'right'): return right(game_state)
 
     # Layer 4 - Exploration
-    # R5 - first wandering direction towards the centre of the map (vertical first)
+    # R5 - first wandering direction towards the longest corridor
     if P.longest_corridor(game_state, 'up'):    return up(game_state)
     if P.longest_corridor(game_state, 'left'):  return left(game_state)
     if P.longest_corridor(game_state, 'down'):  return down(game_state)
@@ -102,16 +102,16 @@ def pacman_reactive_agent(game_state):
 
     # Last resort - no safe direction at all
     # Fallback 1 - at least survive this step
-    if not P.blocked(game_state, 'up') and not P.next_cell_unsafe(game_state, 'up'):       return up(game_state)
-    if not P.blocked(game_state, 'left') and not P.next_cell_unsafe(game_state, 'left'):   return left(game_state)
-    if not P.blocked(game_state, 'down') and not P.next_cell_unsafe(game_state, 'down'):   return down(game_state)
-    if not P.blocked(game_state, 'right') and not P.next_cell_unsafe(game_state, 'right'): return right(game_state)
+    if not P.wall_up(game_state) and not P.next_cell_unsafe(game_state, 'up'):       return up(game_state)
+    if not P.wall_left(game_state) and not P.next_cell_unsafe(game_state, 'left'):   return left(game_state)
+    if not P.wall_down(game_state) and not P.next_cell_unsafe(game_state, 'down'):   return down(game_state)
+    if not P.wall_right(game_state) and not P.next_cell_unsafe(game_state, 'right'): return right(game_state)
 
     # Fallback 2 - never stand still
-    if not P.blocked(game_state, 'up'):    return up(game_state)
-    if not P.blocked(game_state, 'left'):  return left(game_state)
-    if not P.blocked(game_state, 'down'):  return down(game_state)
-    if not P.blocked(game_state, 'right'): return right(game_state)
+    if not P.wall_up(game_state):    return up(game_state)
+    if not P.wall_left(game_state):  return left(game_state)
+    if not P.wall_down(game_state):  return down(game_state)
+    if not P.wall_right(game_state): return right(game_state)
     
 def blinky_agent(ghost, game_state):
     #moves towards pacman

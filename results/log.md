@@ -516,3 +516,13 @@ R4 and `corridor_ghost_d` changed. All other rules are the same as Version 5.3.
 | R4 up to the wall | 100 | 237.39 | 61.62 | 70% |
 | **R4 up to the wall + far ghost moving away (kept)** | 100 | **235.94** | **65.99** | **74%** |
 
+### Code cleanup (same results so it's still v5.4)
+
+- **`blocked_d` → `wall_d`**: since Version 5.1, `blocked_d` only meant "the next cell is a wall", which is exactly the original `wall_up/left/down/right` perceptions. `blocked_d` was removed. F1 and F2 now use `wall_d`, and `safe_d` is not `wall_d` and not `corridor_ghost_d`
+- **`dangerous_ghosts_at`**: returns the list of dangerous ghosts on a cell. `next_cell_unsafe_d` and `corridor_ghost_d` now share it, instead of each checking ghosts on their own
+
+| Rule | Condition | Action | Description |
+|---|---|---|---|
+| F1 | not `wall_d` and not `next_cell_unsafe_d` | `d` | No safe direction, at least survive this step |
+| F2 | not `wall_d` | `d` | Never stand still |
+
