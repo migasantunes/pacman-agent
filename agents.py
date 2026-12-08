@@ -101,13 +101,13 @@ def pacman_reactive_agent(game_state):
     if P.longest_corridor(game_state, 'right'): return right(game_state)
 
     # Last resort - no safe direction at all
-    # Fallback 1 - at least survive this step
+    # F1 - at least survive this step
     if not P.wall_up(game_state) and not P.next_cell_unsafe(game_state, 'up'):       return up(game_state)
     if not P.wall_left(game_state) and not P.next_cell_unsafe(game_state, 'left'):   return left(game_state)
     if not P.wall_down(game_state) and not P.next_cell_unsafe(game_state, 'down'):   return down(game_state)
     if not P.wall_right(game_state) and not P.next_cell_unsafe(game_state, 'right'): return right(game_state)
 
-    # Fallback 2 - never stand still
+    # F2 - never stand still
     if not P.wall_up(game_state):    return up(game_state)
     if not P.wall_left(game_state):  return left(game_state)
     if not P.wall_down(game_state):  return down(game_state)

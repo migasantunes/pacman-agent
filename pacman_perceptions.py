@@ -207,7 +207,7 @@ def wall_right(game_state):
         return True
     return False
 
-# In other words, these perceptions check where Pac-Man is facing
+# Direction Pac-Man is currently moving in
 def moving_up(game_state):
     return game_state['pacman']['direction'] == 'up'
 
