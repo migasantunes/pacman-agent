@@ -72,7 +72,7 @@ def pacman_reactive_agent(game_state):
 
     # Survival: every rule below only takes a safe direction (safe_d)
 
-    #layer 2 - hunting
+    # Layer 2 - Hunting
 
     # Layer 3 - Eating
     # R3a - pellet in the next cell, in the direction already moving -> keep going
